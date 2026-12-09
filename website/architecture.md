@@ -13,18 +13,64 @@ does **not** host or run the engine — it is static documentation only.
 
 ## Execution flow
 
-```text
-Developer machine / CI runner
-  → rootshift CLI (cmd/rootshift: thin orchestration, no second engine)
-  → Configuration validation        (internal/config: schema + semantics)
-  → Read-only chain RPC client      (internal/chain: status + ABCI queries)
-  → Bounded snapshot collection     (internal/snapshot: qpkg/qobject/qtype BFS)
-  → Deterministic analyzer          (internal/analyzer: RS-* rules + policy)
-  → Isolated migration rehearsal    (internal/rehearsal: loopback gnodev)
-  → Invariant evaluation            (internal/invariants: exact-integer checks)
-  → Evidence report + manifest      (internal/report: canonical JSON/Markdown)
-  → Policy decision + exit code     (0 ALLOW/WARN · 1 error · 2 BLOCK · 3 INCOMPLETE)
+```mermaid
+flowchart LR
+  subgraph DEV["Developer machine"]
+    DEVCLI["rootshift CLI<br/>cmd/rootshift"]
+  end
+  subgraph CI["GitHub Actions runner"]
+    ACT["Composite Action<br/>action/action.yml"]
+    CICLI["rootshift CLI<br/>(same binary)"]
+  end
+  subgraph ENG["ROOTSHIFT engine (internal/)"]
+    CFG["Config validation<br/>config"]
+    CHAIN["Read-only RPC client<br/>chain"]
+    AMINO["Amino decoding<br/>amino"]
+    SNAP["Bounded snapshot<br/>snapshot"]
+    ANA["Deterministic analyzer<br/>analyzer: RS-* + policy"]
+    REH["Migration rehearsal<br/>rehearsal"]
+    INV["Invariant evaluation<br/>invariants"]
+    REP["Report + decision<br/>report + exit code"]
+  end
+  subgraph EXT["External / local dependencies"]
+    RPC["Configured Gno RPC endpoint<br/>read-only queries"]
+    TOOL["Pinned Gno tooling<br/>gnodev / gnokey + GNOROOT"]
+    LOCAL["Disposable local rehearsal node<br/>127.0.0.1 only"]
+    OUT["Evidence output<br/>.rootshift/ + SHA256SUMS"]
+  end
+
+  DEVCLI --> CFG
+  ACT --> CICLI
+  CICLI --> CFG
+  CFG --> CHAIN
+  CHAIN -->|ABCI responses| AMINO
+  AMINO --> SNAP
+  SNAP --> ANA
+  ANA --> REP
+  CFG -.->|rehearse / gate only| REH
+  REH --> INV
+  INV --> ANA
+  REH --> REP
+  CHAIN -.->|inspect / check / verify| RPC
+  REH -.->|local execution| LOCAL
+  TOOL -.->|pinned v1.8.0-rc.1| REH
+  REP --> OUT
+  REP -->|exit code 0/1/2/3| ACT
 ```
+
+Where ROOTSHIFT runs: the same Go binary, either on your machine or on a
+CI runner via the composite Action — the Action only installs/verifies the
+binary, invokes the CLI, uploads artifacts, and propagates the exit code.
+Local and CI execution differ only in environment, never in engine logic.
+
+Why two separate paths: remote inspection is read-only observation of a
+configured endpoint (`RPC_OBSERVED`, no proofs on this runtime), while
+rehearsal is local execution of your migration in a disposable loopback
+node (`LOCAL_REPLAY_VERIFIED`). Conflating them would over-claim — a
+passing rehearsal never proves live deployment. Reports and evidence are
+generated locally by the CLI in every case (canonical JSON/Markdown +
+manifest + `SHA256SUMS.txt` under `.rootshift/`); the website hosts none
+of this — it is documentation only.
 
 ## Per-command dependencies
 
