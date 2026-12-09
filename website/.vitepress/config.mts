@@ -29,6 +29,7 @@ export default defineConfig({
           { text: 'Installation', link: '/installation' },
           { text: 'Quick Start', link: '/quick-start' },
           { text: 'Judge Guide', link: '/judge-guide' },
+          { text: 'Verification', link: '/verification' },
         ],
       },
       {
@@ -64,7 +65,7 @@ export default defineConfig({
     outline: { level: [2, 3] },
     docFooter: { prev: 'Previous', next: 'Next' },
     footer: {
-      message: 'ROOTSHIFT — verified against Gno v1.8.0-rc.1. No public release yet; build from source or use a checksum-verified pilot binary. Licensed Apache-2.0.',
+      message: 'ROOTSHIFT — verified against Gno v1.8.0-rc.1. No binary release yet; build from source. Licensed Apache-2.0.',
       copyright: 'ROOTSHIFT project',
     },
   },

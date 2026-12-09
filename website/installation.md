@@ -1,10 +1,9 @@
 # Installation
 
 ROOTSHIFT verifies against **Gno `v1.8.0-rc.1` only** (commit
-`fc79041f4cd1a7b3ed4b316dc5ac14162eb78730`). No public release is published
-yet: judges build from source; pilot participants may instead receive a
-checksum-verified binary through an explicitly authorized channel
-(see the repo's `pilot/DISTRIBUTION.md`).
+`fc79041f4cd1a7b3ed4b316dc5ac14162eb78730`). No binary release is published
+yet: build from source (below), or use a checksum-verified binary supplied
+through a maintainer-authorized channel for your platform.
 
 ## Prerequisites
 
@@ -17,7 +16,7 @@ checksum-verified binary through an explicitly authorized channel
 
 ```bash
 git clone https://github.com/samixrd/rootshifts.git
-cd rootshift
+cd rootshifts
 go build -o rootshift ./cmd/rootshift
 ./rootshift --version
 # rootshift version dev (commit <full git sha>, built <vcs time>)

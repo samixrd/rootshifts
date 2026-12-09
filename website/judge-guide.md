@@ -18,7 +18,7 @@ export GNOROOT=$HOME/gno-src GNODEV_BIN=$HOME/.local/bin/gnodev GNOKEY_BIN=$HOME
 ## 1. Build & smoke (30 seconds)
 
 ```bash
-git clone <this repo> && cd rootshift   # exact judge commit: check `git rev-parse HEAD`
+git clone https://github.com/samixrd/rootshifts.git && cd rootshifts   # then confirm commit: git rev-parse HEAD
 go build -o rootshift ./cmd/rootshift
 ./rootshift --version                  # must show your commit + Gno v1.8.0-rc.1
 ./rootshift --help
@@ -64,7 +64,8 @@ mkdir my-realm && cp your-gnomod.toml my-realm/ && cd my-realm
 
 This repository is private and no release is published: judges either use
 their granted source access (exact commit above) or an explicitly
-authorized, checksum-verified pilot binary
-(`pilot/DISTRIBUTION.md` records hashes/ provenance). The website itself
+authorized, checksum-verified binary
+(maintainers record source commit, SHA-256, and build provenance for any
+such transfer). The website itself
 builds offline after `npm ci` — see `website/README.md`. **Nothing here
 requires contacting the maintainers.**

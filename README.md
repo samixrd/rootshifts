@@ -4,16 +4,15 @@
 
 **Rehearse Gno realm upgrades, verify state invariants, and block unsafe releases before deployment.**
 
-[Quick Start](#quick-start) · [Local Demo](#reproduce-the-demo) ·
+[Quick Start](#quick-start) · [Local Demo](#reproduce-the-demo) · [Verification](docs/VERIFICATION.md) ·
 [CLI Reference](docs/CLI_REFERENCE.md) · [GitHub Action](docs/GITHUB_ACTION.md) ·
 [Architecture](#architecture) · [Security](#security) ·
 [Documentation](website/README.md)
 
-> Status: complete Phase 2 product (Stages 1–4) on branch
-> `rootshift/judge-readiness`, built and verified against the pinned Gno
-> runtime. **No public release has been published yet** — judges build from
-> source (below) or receive a checksum-verified pilot binary through an
-> explicitly authorized channel. See [pilot/DISTRIBUTION.md](pilot/DISTRIBUTION.md).
+> Status: public source repository. **No binary release or tag has been
+> published yet** — build from source (below). Verified against the pinned
+> Gno runtime `v1.8.0-rc.1`. See [Verification](docs/VERIFICATION.md) for
+> exactly what has been tested and what has not.
 
 ## The problem: Gno upgrades are stateful — and state is easy to lose
 
@@ -80,7 +79,7 @@ phases: pinned `gnodev`/`gnokey` + a Gno `v1.8.0-rc.1` source checkout
 (checksum-verified bootstrap in the demo script / [Installation](docs/INSTALLATION.md)).
 
 ```bash
-git clone https://github.com/samixrd/rootshifts.git && cd rootshift
+git clone https://github.com/samixrd/rootshifts.git && cd rootshifts
 go build -o rootshift ./cmd/rootshift
 ./rootshift --version          # source builds report the exact git commit
 
@@ -145,7 +144,15 @@ rehearsal:
   upgrade_mode: new_path_migrate
   source:  { package_path: gno.land/r/rootshift/vaultv1, source_dir: examples/rehearsal/vault-v1, query_func: Snapshot }
   target:  { package_path: gno.land/r/rootshift/vaultv2, source_dir: examples/rehearsal/vault-v2, query_func: Snapshot }
-  migration: { adapter: gnodev-staging, entrypoint: ImportState, args: ["alice=100000,…"] }
+  migration:
+    adapter: gnodev-staging
+    entrypoint: ImportState
+    args:
+      - "alice=100000,bob=250000,carol=75000"
+      - "w-001=alice=5000;w-002=bob=12000;w-003=alice=3000;w-004=carol=9000"
+      - "g1treasuryvault0000000000000000000000001"
+      - "250"
+      - "5"
   runtime: { rpc_host: "127.0.0.1", timeout_seconds: 180, cleanup_on_exit: true }
 ```
 
@@ -211,11 +218,11 @@ checksummed. Details: [Security](docs/CLI_REFERENCE.md) ·
 - CLI: [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) ·
   Installation: [docs/INSTALLATION.md](docs/INSTALLATION.md) ·
   Demo walkthrough: [docs/END_TO_END_DEMO.md](docs/END_TO_END_DEMO.md)
-- Try the [external pilot kit](pilot/PILOT_GUIDE.md) (internal preparation;
-  no external participants have been contacted yet).
-- Bugs: use [pilot/ISSUE_REPORT_TEMPLATE.md](pilot/ISSUE_REPORT_TEMPLATE.md)
-  (redact secrets/paths). Phase 1 evidence under `validation/` is historical
-  and byte-preserved; PR #1 remains separate.
+- Bugs and questions: open a GitHub issue in this repository with the
+  command you ran, `--version` output, and the relevant `report.md`
+  (redact secrets/local paths). Historical validation material under
+  `validation/` is preserved for provenance; the product itself is the Go
+  CLI under `cmd/` + `internal/`.
 
 No adoption or certification claims are made — judge the evidence bundles.
 
