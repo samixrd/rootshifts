@@ -38,4 +38,10 @@ verified · **U** unverified · **F/S** false/stale · **N/A** not applicable.
 | C29 | Website deployed at a URL | website/footer | U | No deployment performed; no URL claimed | kept unstated; no homepageUrl set |
 | C30 | Other Gno versions supported | compat | U | Only v1.8.0-rc.1 verified | explicitly unverified everywhere |
 
-Tally: V=18 · VS=4 · PV=2 (both corrected) · F/S=4 (all corrected) · U=2 (explicitly disclaimed) · N/A=2 (as listed; C25/C26 cover 19+5 grep hits).
+Tally (recounted programmatically from the 30 table rows, 2026-12-09):
+V=16 · VS=4 · PV=2 (both corrected) · F/S=4 (all corrected) · U=2
+(explicitly disclaimed) · N/A=2 — total 30 classified claims. The two N/A
+rows group 24 historical-reference grep hits (19 branch-name + 5 PR
+references in historical documents and provenance strings); those hits are
+not independent product claims and are not counted individually above.
+(An earlier summary overcounted VERIFIED as 18; corrected here.)
