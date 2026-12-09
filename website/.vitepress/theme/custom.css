@@ -1,0 +1,38 @@
+/* ROOTSHIFT docs theme: dark graphite foundation, restrained indigo accent,
+   precise borders, readable code. Light mode keeps the same accent. */
+:root {
+  --vp-c-brand-1: #6366f1;
+  --vp-c-brand-2: #818cf8;
+  --vp-c-brand-3: #4f46e5;
+  --vp-c-brand-soft: rgba(99, 102, 241, 0.14);
+  --vp-font-family-base: ui-sans-system, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --vp-font-family-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dark {
+  --vp-c-bg: #0b0e14;
+  --vp-c-bg-alt: #0e1219;
+  --vp-c-bg-elv: #12161f;
+  --vp-c-bg-soft: #12161f;
+  --vp-c-border: #232936;
+  --vp-c-divider: #1b2130;
+  --vp-c-text-1: #e6e9f0;
+  --vp-c-text-2: #9aa3b2;
+  --vp-c-text-3: #6b7486;
+  --vp-c-brand-1: #818cf8;
+  --vp-c-brand-2: #a5b4fc;
+  --vp-c-brand-3: #6366f1;
+  --vp-c-brand-soft: rgba(129, 140, 248, 0.16);
+  --vp-code-block-bg: #0e1219;
+  --vp-code-copy-code-bg: #161b26;
+  --vp-code-copy-code-hover-bg: #1c2333;
+}
+
+.VPNavBar { border-bottom: 1px solid var(--vp-c-divider); }
+.VPSidebar { border-right: 1px solid var(--vp-c-divider); }
+.vp-doc table { font-size: 0.92rem; }
+.vp-doc th, .vp-doc td { border: 1px solid var(--vp-c-divider); }
+.vp-doc pre { border: 1px solid var(--vp-c-divider); border-radius: 8px; }
+.vp-doc blockquote { border-left: 3px solid var(--vp-c-brand-1); }
+.VPHome .hero .name { letter-spacing: -0.02em; }
+.VPFeature { border-radius: 10px; }

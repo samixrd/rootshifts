@@ -1,0 +1,48 @@
+# ROOTSHIFT release packaging (GoReleaser v2).
+# Triggered only by explicit version tags (see .github/workflows/release.yml).
+# Builds are reproducible from the tagged source; checksums.txt carries
+# SHA-256 sums for every archive and is what the GitHub Action verifies.
+version: 2
+
+project_name: rootshifts
+
+builds:
+  - id: rootshift
+    main: ./cmd/rootshift
+    binary: rootshift
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w -X main.Version={{.Version}} -X main.Commit={{.Commit}} -X main.Date={{.Date}}
+
+archives:
+  - id: default
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE*
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  disable: true
+
+release:
+  github:
+    owner: samixrd
+    name: rootshifts
+  draft: true
+  prerelease: auto

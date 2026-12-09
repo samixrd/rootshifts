@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "rootshift/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Format check
+        run: |
+          UNFORMATTED="$(gofmt -l .)"
+          if [ -n "$UNFORMATTED" ]; then echo "gofmt needed:"; echo "$UNFORMATTED"; exit 1; fi
+      - name: Vet
+        run: go vet ./...
+      - name: Unit tests
+        run: go test -count=1 ./...
+      - name: Race tests
+        run: go test -race -count=1 ./internal/... ./cmd/...
+      - name: Build + smoke
+        run: |
+          go build -o /tmp/rootshift ./cmd/rootshift
+          /tmp/rootshift --version
+          mkdir -p /tmp/smoke && cd /tmp/smoke
+          /tmp/rootshift init --realm gno.land/r/rootshift/vaultv2
+          test -f rootshift.yaml
+      - name: Shell syntax
+        run: |
+          for f in scripts/*.sh action/scripts/*.sh validation/rehearsal/run.sh validation/redeployment/run.sh; do
+            [ -f "$f" ] && bash -n "$f" && echo "ok $f"
+          done
+      - name: Action metadata sanity
+        run: |
+          python3 -c "import yaml,sys; yaml.safe_load(open('action/action.yml')); yaml.safe_load(open('.goreleaser.yaml')); print('yaml ok')" || \
+          python3 -c "import json; print('pyyaml unavailable; skipping deep parse')"

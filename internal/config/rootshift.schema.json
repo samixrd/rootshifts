@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rootshift.example/schema/rootshift.schema.json",
+  "title": "ROOTSHIFT run configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["network", "realm"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0"]
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chain_id", "rpc"],
+      "properties": {
+        "chain_id": { "type": "string", "minLength": 1 },
+        "rpc": { "type": "string", "format": "uri", "minLength": 1 },
+        "gno_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "realm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package_path"],
+      "properties": {
+        "package_path": {
+          "type": "string",
+          "pattern": "^gno\\.land/r/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+        },
+        "height": { "type": ["string", "null"], "pattern": "^[0-9]+$" },
+        "target_dir": { "type": "string", "minLength": 1 },
+        "upgrade_mode": {
+          "type": "string",
+          "enum": ["new_path_migrate", "same_path_redeploy"]
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_nodes": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "max_edges": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "max_depth": { "type": "integer", "minimum": 1, "maximum": 256 },
+        "max_bytes": { "type": "integer", "minimum": 1024, "maximum": 268435456 },
+        "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "concurrency": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "require_complete": { "type": "boolean" }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "adapter": { "type": "string", "minLength": 1 },
+        "parameters": { "type": "object" }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "equality",
+              "conservation",
+              "count",
+              "unique_key",
+              "reference_integrity",
+              "ordered_sequence",
+              "numeric_bounds",
+              "storage_delta",
+              "storage_delta_max",
+              "snapshot_comparison",
+              "custom"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["block", "warn", "info"],
+            "default": "block"
+          },
+          "source_path": { "type": "string", "minLength": 1 },
+          "target_path": { "type": "string", "minLength": 1 },
+          "key_field": { "type": "string", "minLength": 1 },
+          "entity_key_field": { "type": "string", "minLength": 1 },
+          "ref_source_path": { "type": "string", "minLength": 1 },
+          "ref_target_path": { "type": "string", "minLength": 1 },
+          "min": { "type": "string", "minLength": 1 },
+          "max": { "type": "string", "minLength": 1 },
+          "max_storage_delta_bytes": { "type": "integer" },
+          "max_deposit_delta_ugnot": { "type": "integer" },
+          "expect_refund": { "type": "boolean" },
+          "expected": {}
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fail_on_partial_snapshot": { "type": "boolean" },
+        "fail_on_private_redeploy_risk": { "type": "boolean" },
+        "fail_on_severity": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["critical", "error", "block", "warn", "info"] }
+        },
+        "require_height_binding": { "type": "boolean" },
+        "require_proof_for_selected_checks": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "require_runtime_match": { "type": "boolean" },
+        "storage_budget_bytes": { "type": "integer", "minimum": 0 },
+        "deposit_budget_ugnot": { "type": "integer", "minimum": 0 },
+        "allow_explicit_redeploy_override": { "type": "boolean" },
+        "redeploy_override_justification": { "type": "string", "minLength": 1 }
+      }
+    },
+    "rehearsal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["upgrade_mode", "source", "target", "migration"],
+      "properties": {
+        "upgrade_mode": {
+          "type": "string",
+          "enum": ["new_path_migrate", "same_path_redeploy"]
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package_path", "source_dir", "query_func"],
+          "properties": {
+            "package_path": {
+              "type": "string",
+              "pattern": "^gno\\.land/r/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+            },
+            "source_dir": { "type": "string", "minLength": 1 },
+            "query_func": { "type": "string", "minLength": 1 },
+            "seed_calls": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["func"],
+                "properties": {
+                  "func": { "type": "string", "minLength": 1 },
+                  "args": { "type": "array", "items": { "type": "string" } },
+                  "send": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["package_path", "source_dir", "query_func"],
+          "properties": {
+            "package_path": {
+              "type": "string",
+              "pattern": "^gno\\.land/r/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+            },
+            "source_dir": { "type": "string", "minLength": 1 },
+            "query_func": { "type": "string", "minLength": 1 }
+          }
+        },
+        "migration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entrypoint"],
+          "properties": {
+            "entrypoint": { "type": "string", "minLength": 1 },
+            "args": { "type": "array", "items": { "type": "string" } },
+            "send": { "type": "string" },
+            "adapter": { "type": "string", "minLength": 1 }
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gnodev_bin": { "type": "string", "minLength": 1 },
+            "gnokey_bin": { "type": "string", "minLength": 1 },
+            "gno_root": { "type": "string", "minLength": 1 },
+            "rpc_host": { "type": "string", "minLength": 1 },
+            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 600 },
+            "max_workdir_bytes": { "type": "integer", "minimum": 1024, "maximum": 1073741824 },
+            "cleanup_on_exit": { "type": "boolean" }
+          }
+        },
+        "storage_budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_storage_delta_bytes": { "type": "integer" },
+            "max_deposit_delta_ugnot": { "type": "integer" },
+            "expected_refund_ugnot": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+package vm
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/gnolang/gno/gno.land/pkg/gnoland/ugnot"
+	gno "github.com/gnolang/gno/gnovm/pkg/gnolang"
+	"github.com/gnolang/gno/tm2/pkg/crypto"
+	"github.com/gnolang/gno/tm2/pkg/std"
+)
+
+const rootshiftRedeployProbeSource = `import "strconv"
+
+var slots []string
+
+func Set(cur realm, value string) { slots = append(slots, value) }
+func Count() string { return strconv.Itoa(len(slots)) }
+func Free(cur realm) { slots = nil }`
+
+func TestRootshiftPinnedPrivateRedeployProbe(t *testing.T) {
+	const pkgPath = "gno.land/r/test/rootshiftphase1redeploy"
+	env := setupTestEnv()
+	ctx := env.vmk.MakeGnoTransactionStore(env.ctx)
+	creator := crypto.AddressFromPreimage([]byte("rootshift-pinned-redeploy-probe"))
+	env.acck.SetAccount(ctx, env.acck.NewAccountWithAddress(ctx, creator))
+	require.NoError(t, env.bankk.SetCoins(ctx, creator, initialBalance))
+
+	escrow := gno.DeriveStorageDepositCryptoAddr(pkgPath)
+	balance := func(addr crypto.Address) int64 {
+		return env.bankk.GetCoins(ctx, addr).AmountOf(ugnot.Denom)
+	}
+	record := func() *gno.Realm {
+		realm := env.vmk.getGnoTransactionStore(ctx).GetPackageRealm(pkgPath)
+		require.NotNil(t, realm)
+		return realm
+	}
+	deploy := func() {
+		require.NoError(t, env.vmk.AddPackage(ctx,
+			NewMsgAddPackage(creator, pkgPath, privateRealmFiles(pkgPath, rootshiftRedeployProbeSource))))
+		env.vmk.CommitGnoTransactionStore(ctx)
+	}
+	call := func(fn string, args ...string) {
+		msg := NewMsgCall(creator, std.Coins{}, pkgPath, fn, args)
+		msg.MaxDeposit = std.Coins{{Denom: ugnot.Denom, Amount: 1_000_000_000}}
+		_, err := env.vmk.Call(ctx, msg)
+		require.NoError(t, err)
+	}
+	count := func() string {
+		value, err := env.vmk.QueryEvalString(env.ctx, pkgPath, "Count()")
+		require.NoError(t, err)
+		return value
+	}
+	addSlots := func() {
+		for i := 0; i < 40; i++ {
+			call("Set", fmt.Sprintf("slot-%02d-%s", i, strings.Repeat("x", 64)))
+		}
+		env.vmk.CommitGnoTransactionStore(ctx)
+	}
+
+	deploy()
+	addSlots()
+	require.Equal(t, "40", count())
+	withState := record()
+	withStateStorage := withState.Storage
+	withStateDeposit := withState.Deposit
+	withStateEscrow := balance(escrow)
+	require.NotZero(t, withStateStorage)
+	require.Equal(t, int64(withStateDeposit), withStateEscrow)
+
+	call("Free")
+	env.vmk.CommitGnoTransactionStore(ctx)
+	afterFree := record()
+	escrowAfterFree := balance(escrow)
+	require.Equal(t, "0", count(), "control: Free must clear the package state")
+	require.Less(t, afterFree.Storage, withStateStorage, "control: a call that frees state must shrink the realm")
+	require.Less(t, escrowAfterFree, withStateEscrow, "control: freeing state must refund its deposit")
+	require.Equal(t, int64(afterFree.Deposit), escrowAfterFree,
+		"control: escrow must equal the realm record after Free")
+	freeStorageReduction := withStateStorage - afterFree.Storage
+	freeEscrowRefund := withStateEscrow - escrowAfterFree
+	expectedFreeRefund := int64(withState.Deposit) * int64(freeStorageReduction) / int64(withState.Storage)
+	require.Equal(t, expectedFreeRefund, freeEscrowRefund,
+		"control: escrow refund must match the pinned proportional-deposit accounting")
+
+	addSlots()
+	require.Equal(t, "40", count())
+	beforeRedeploy := record()
+	beforeStorage := beforeRedeploy.Storage
+	beforeDeposit := beforeRedeploy.Deposit
+	beforeEscrow := balance(escrow)
+	require.Equal(t, int64(beforeDeposit), beforeEscrow)
+
+	deploy()
+	afterRedeploy := record()
+	afterEscrow := balance(escrow)
+	require.Equal(t, "0", count(), "the same-path redeploy starts with fresh package globals")
+	require.GreaterOrEqual(t, afterRedeploy.Storage, beforeStorage,
+		"pinned behavior expected to retain the old object's storage through redeployment")
+	require.GreaterOrEqual(t, afterEscrow, beforeEscrow,
+		"pinned behavior expected not to refund the old object's storage deposit on redeployment")
+	require.Equal(t, int64(afterRedeploy.Deposit), afterEscrow)
+
+	t.Logf(
+		"stored-state baseline: storage=%d deposit=%d escrow=%d; "+
+			"before redeploy: Count=40 storage=%d deposit=%d escrow=%d; "+
+			"after same-path redeploy: Count=%s storage=%d deposit=%d escrow=%d; "+
+			"control Free reduced storage by %d bytes and escrow by %d ugnot",
+		withStateStorage, withStateDeposit, withStateEscrow,
+		beforeStorage, beforeDeposit, beforeEscrow,
+		count(), afterRedeploy.Storage, afterRedeploy.Deposit, afterEscrow,
+		freeStorageReduction, freeEscrowRefund,
+	)
+}

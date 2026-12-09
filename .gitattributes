@@ -1,0 +1,11 @@
+# Finalization captures are byte-sensitive; do not normalize their line endings.
+validation/evidence/phase1-finalization/** -text whitespace=cr-at-eol
+validation/evidence/phase1-historical-realm/20261209-payload-recovery/** -text whitespace=cr-at-eol
+validation/evidence/rehearsal/** -text whitespace=cr-at-eol
+validation/evidence/phase1b/20261201T204454Z/baseline/baseline-environment-verifier.log whitespace=-blank-at-eol
+validation/evidence/phase1b/20261201T204454Z/final-head/environment-verifier.log whitespace=-blank-at-eol
+validation/**/*.go text eol=lf
+validation/**/*.sh text eol=lf
+validation/**/*.go.template text eol=lf
+
+*.sh text eol=lf

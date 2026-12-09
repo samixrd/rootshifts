@@ -1,0 +1,39 @@
+name: Action fixture
+
+on:
+  push:
+    paths:
+      - "action/**"
+      - "scripts/test-action-local.sh"
+      - ".github/workflows/action-fixture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Local installer/exit-code tests
+        run: bash scripts/test-action-local.sh
+      - name: Composite Action smoke (local binary mode, valid gate)
+        id: gate
+        continue-on-error: true
+        uses: ./action
+        with:
+          binary-path: ${{ runner.temp }}/rootshift-test/rootshift
+          command: gate
+          config-path: examples/rehearsal/rootshift.yaml
+          output-dir: .rootshift/action-gate
+          upload-artifact: "false"
+      - name: Assert smoke outcome
+        run: |
+          echo "decision=${{ steps.gate.outputs.decision }} exit=${{ steps.gate.outputs.exit-code }}"
+          test "${{ steps.gate.outputs.exit-code }}" = "0"
+          test -n "${{ steps.gate.outputs.decision }}"

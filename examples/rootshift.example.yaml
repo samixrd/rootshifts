@@ -1,0 +1,21 @@
+# Illustrative configuration only; the realm path is not a claim of live deployment.
+network:
+  chain_id: onyx-1
+  rpc: https://rpc.onyx.testnets.gno.land:443
+realm:
+  package_path: gno.land/r/example/app
+  height: null
+snapshot:
+  max_nodes: 100000
+  max_edges: 250000
+  max_depth: 64
+  max_bytes: 67108864
+  timeout_seconds: 300
+migration:
+  adapter: example-v1-to-v2
+  parameters:
+    mode: rehearsal
+invariants:
+  - id: app-total-conservation
+    kind: conservation
+    severity: block

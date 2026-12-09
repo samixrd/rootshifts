@@ -1,0 +1,60 @@
+name: Pinned Gno integration
+
+on:
+  push:
+    branches: ["rootshift/**"]
+    paths:
+      - "internal/rehearsal/**"
+      - "internal/invariants/**"
+      - "examples/rehearsal/**"
+      - "testdata/rehearsal/**"
+      - ".github/workflows/gno-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GNOROOT: /tmp/gno-src
+      ROOTSHIFT_GNO_ROOT: /tmp/gno-src
+      GNODEV_BIN: /tmp/gno-bin/gnodev
+      GNOKEY_BIN: /tmp/gno-bin/gnokey
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install pinned Gno v1.8.0-rc.1 toolchain (checksum-verified)
+        run: |
+          mkdir -p /tmp/gno-bin
+          BASE="https://github.com/gnolang/gno/releases/download/v1.8.0-rc.1"
+          curl --fail --location --silent --show-error --output /tmp/gno-bin/gnodev "$BASE/gnodev_linux_amd64"
+          curl --fail --location --silent --show-error --output /tmp/gno-bin/gnokey "$BASE/gnokey_linux_amd64"
+          chmod +x /tmp/gno-bin/gnodev /tmp/gno-bin/gnokey
+          printf '%s  %s\n' "9c84301475adf5aaf6b58b5c45ea1a3b0b879e2dd39d9dbb4b88dcb076916b09" /tmp/gno-bin/gnodev | sha256sum --check --status
+          printf '%s  %s\n' "cd66b953213e3f7a1c8d62282769aa94bddc6cceb98ddf35c87e3d5e398b57b2" /tmp/gno-bin/gnokey | sha256sum --check --status
+          git clone --quiet --depth 1 --branch v1.8.0-rc.1 https://github.com/gnolang/gno.git /tmp/gno-src
+          test "$(git -C /tmp/gno-src rev-parse HEAD)" = "fc79041f4cd1a7b3ed4b316dc5ac14162eb78730"
+      - name: Rehearsal integration scenarios
+        run: go test -count=1 -v -run 'TestIntegration' ./internal/rehearsal/ -timeout 15m
+      - name: CLI gate end-to-end (valid then defective)
+        run: |
+          go build -o /tmp/rootshift ./cmd/rootshift
+          /tmp/rootshift gate --config examples/rehearsal/rootshift.yaml --output .rootshift/gate
+          echo "valid gate exit=$?"
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("examples/rehearsal/rootshift.yaml").read_text()
+          p = p.replace("examples/rehearsal/vault-v2", "testdata/rehearsal/defects/lost")
+          pathlib.Path("/tmp/rootshift-defect.yaml").write_text(p)
+          PY
+          set +e
+          /tmp/rootshift gate --config /tmp/rootshift-defect.yaml --output .rootshift/gate-defect
+          CODE=$?
+          set -e
+          echo "defect gate exit=$CODE"
+          test "$CODE" = "2"

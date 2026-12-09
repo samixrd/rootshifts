@@ -1,0 +1,42 @@
+name: Website (manual deploy preparation)
+
+# MANUAL ONLY: this workflow never runs automatically. Dispatching it
+# publishes the static site to GitHub Pages — do not dispatch without
+# explicit maintainer approval. Default branch pushes/PRs do not deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Build static site
+        working-directory: website
+        run: |
+          npm ci
+          npm run docs:build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/.vitepress/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

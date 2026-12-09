@@ -1,0 +1,19 @@
+{
+  "name": "ROOTSHIFT Gno v1.8.0-rc.1",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1.1.0": {
+      "gatewayPorts": "no"
+    }
+  },
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/vscode/.local/opt/go1.26.5/bin:/home/vscode/.local/bin"
+  },
+  "postCreateCommand": "bash scripts/bootstrap-gno.sh",
+  "postStartCommand": "bash scripts/verify-environment.sh",
+  "forwardPorts": [],
+  "shutdownAction": "stopContainer"
+}

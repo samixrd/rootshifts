@@ -1,0 +1,164 @@
+name: ROOTSHIFT Gate
+description: >-
+  Run the ROOTSHIFT release-safety gate (preflight check and/or controlled
+  local Gno migration rehearsal) and upload canonical evidence. Read-only
+  except for disposable local rehearsal nodes on loopback.
+author: samixrd
+
+inputs:
+  version:
+    description: "ROOTSHIFT release tag to install, e.g. v1.2.3 (never 'latest'). Ignored when binary-path is set."
+    required: false
+    default: ""
+  binary-path:
+    description: "Local test mode: path to a prebuilt rootshift binary (skips release download)."
+    required: false
+    default: ""
+  binary-sha256:
+    description: "Expected SHA-256 (hex) of binary-path in local test mode. Mismatch blocks execution."
+    required: false
+    default: ""
+  command:
+    description: "rootshift subcommand: gate, check, rehearse, inspect, or verify."
+    required: false
+    default: "gate"
+  config-path:
+    description: "Path to rootshift.yaml in the caller repository."
+    required: false
+    default: "rootshift.yaml"
+  output-dir:
+    description: "Evidence output directory."
+    required: false
+    default: ".rootshift/gate"
+  upload-artifact:
+    description: "'true' to upload the output directory as a workflow artifact."
+    required: false
+    default: "true"
+  artifact-name:
+    description: "Name of the uploaded evidence artifact."
+    required: false
+    default: "rootshift-evidence"
+  gno-root:
+    description: "Optional path to a Gno v1.8.0-rc.1 source checkout (for rehearse/gate). Auto-installed on Linux when empty."
+    required: false
+    default: ""
+  gnodev-path:
+    description: "Optional path to a pinned gnodev binary (for rehearse/gate)."
+    required: false
+    default: ""
+  gnokey-path:
+    description: "Optional path to a pinned gnokey binary (for rehearse/gate)."
+    required: false
+    default: ""
+  timeout-seconds:
+    description: "Overall CLI timeout in seconds."
+    required: false
+    default: "600"
+
+outputs:
+  decision:
+    description: "Policy decision from report.json: ALLOW, WARN, BLOCK, or INCOMPLETE (empty if no report)."
+    value: ${{ steps.run.outputs.decision }}
+  exit-code:
+    description: "Exact rootshift exit code (0 ALLOW/WARN, 1 error, 2 BLOCK, 3 INCOMPLETE)."
+    value: ${{ steps.run.outputs.exit_code }}
+  binary:
+    description: "Path of the installed rootshift binary."
+    value: ${{ steps.install.outputs.binary }}
+
+runs:
+  using: composite
+  steps:
+    - name: Validate command
+      shell: bash
+      env:
+        INPUT_COMMAND: ${{ inputs.command }}
+      run: |
+        case "$INPUT_COMMAND" in
+          gate|check|rehearse|inspect|verify) echo "command=$INPUT_COMMAND" ;;
+          *) echo "::error::unsupported command '$INPUT_COMMAND' (allowed: gate, check, rehearse, inspect, verify)"; exit 1 ;;
+        esac
+
+    - name: Install verified ROOTSHIFT binary
+      id: install
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_BINARY_PATH: ${{ inputs.binary-path }}
+        INPUT_BINARY_SHA256: ${{ inputs.binary-sha256 }}
+      run: bash "${{ github.action_path }}/scripts/install-rootshift.sh"
+
+    - name: Install pinned Gno toolchain (rehearsal phases)
+      id: gno
+      shell: bash
+      env:
+        INPUT_GNO_ROOT: ${{ inputs.gno-root }}
+        INPUT_GNODEV_PATH: ${{ inputs.gnodev-path }}
+        INPUT_GNOKEY_PATH: ${{ inputs.gnokey-path }}
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_CONFIG: ${{ inputs.config-path }}
+      run: |
+        if [ -n "$INPUT_GNO_ROOT" ] && [ -n "$INPUT_GNODEV_PATH" ] && [ -n "$INPUT_GNOKEY_PATH" ]; then
+          echo "Using caller-supplied Gno toolchain inputs."
+          echo "gno_root=$INPUT_GNO_ROOT" >> "$GITHUB_OUTPUT"
+          echo "gnodev_path=$INPUT_GNODEV_PATH" >> "$GITHUB_OUTPUT"
+          echo "gnokey_path=$INPUT_GNOKEY_PATH" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        NEEDS_GNO=0
+        case "$INPUT_COMMAND" in
+          rehearse) NEEDS_GNO=1 ;;
+          gate)
+            if grep -qE '^\s*rehearsal\s*:' "$INPUT_CONFIG" 2>/dev/null; then NEEDS_GNO=1; fi ;;
+        esac
+        if [ "$NEEDS_GNO" = "1" ]; then
+          bash "${{ github.action_path }}/scripts/install-gno.sh"
+        else
+          echo "No rehearsal phase configured; skipping Gno toolchain installation."
+        fi
+
+    - name: Run ROOTSHIFT ${{ inputs.command }}
+      id: run
+      shell: bash
+      env:
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_CONFIG: ${{ inputs.config-path }}
+        INPUT_OUTPUT: ${{ inputs.output-dir }}
+        INPUT_TIMEOUT: ${{ inputs.timeout-seconds }}
+        GNOROOT: ${{ steps.gno.outputs.gno_root }}
+        GNODEV_BIN: ${{ steps.gno.outputs.gnodev_path }}
+        GNOKEY_BIN: ${{ steps.gno.outputs.gnokey_path }}
+      run: |
+        set +e
+        BINARY="${{ steps.install.outputs.binary }}"
+        "$BINARY" "$INPUT_COMMAND" --config "$INPUT_CONFIG" --output "$INPUT_OUTPUT" --timeout "$INPUT_TIMEOUT"
+        CODE=$?
+        echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+        DECISION=""
+        if [ -f "$INPUT_OUTPUT/report.json" ]; then
+          DECISION=$(python3 -c 'import json,sys
+        try:
+          print(json.load(open(sys.argv[1])).get("policy",{}).get("decision",""))
+        except Exception:
+          print("")' "$INPUT_OUTPUT/report.json" 2>/dev/null || true)
+        fi
+        echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
+        echo "rootshift exit_code=$CODE decision=$DECISION"
+        exit 0
+
+    - name: Upload evidence artifact
+      if: ${{ inputs.upload-artifact == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.output-dir }}
+        if-no-files-found: warn
+
+    - name: Propagate ROOTSHIFT exit code
+      shell: bash
+      env:
+        EXIT_CODE: ${{ steps.run.outputs.exit_code }}
+      run: |
+        if [ -z "$EXIT_CODE" ]; then echo "::error::rootshift run produced no exit code"; exit 1; fi
+        echo "Propagating rootshift exit code $EXIT_CODE (0 ALLOW/WARN, 1 error, 2 BLOCK, 3 INCOMPLETE)"
+        exit "$EXIT_CODE"
