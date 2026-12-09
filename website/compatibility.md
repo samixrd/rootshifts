@@ -10,7 +10,7 @@
 Runtime-version mismatches against `network.gno_version` surface as
 findings (`RS-RUNTIME-001`), never silent passes.
 
-## Platforms (verified during pilot/judge preparation)
+## Platforms (verification performed)
 
 | Environment | Build | CLI commands | Real rehearsal | CI Action |
 |---|---|---|---|---|

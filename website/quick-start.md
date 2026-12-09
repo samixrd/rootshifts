@@ -4,7 +4,7 @@ Fastest path from clean checkout to a real gate verdict (source build;
 toolchain notes in [Installation](/installation)).
 
 ```bash
-git clone https://github.com/samixrd/rootshifts.git && cd rootshift
+git clone https://github.com/samixrd/rootshifts.git && cd rootshifts
 go build -o rootshift ./cmd/rootshift
 ./rootshift --version
 

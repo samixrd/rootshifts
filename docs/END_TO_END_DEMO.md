@@ -50,10 +50,11 @@ with source/target observations in `report.json`. Exit code `2`.
 
 ## 3. Fixed migration
 
-Re-run step 1 unchanged: decision returns to `WARN`, exit `0`, and the
-canonical report hash is reproducible for identical inputs (volatile
-timestamps/paths are excluded from the canonical hash; `SHA256SUMS.txt`
-covers the exact artifact bytes).
+Re-run step 1 unchanged: decision returns to `WARN`, exit `0`. Timestamps
+and machine paths are excluded from the canonical report hash, but the
+hash also binds observed block heights, so it can differ between runs
+(the demo script prints a NOTE when this happens); `SHA256SUMS.txt`
+always covers the exact artifact bytes of each run.
 
 ## 4. Same workflow in GitHub Actions
 

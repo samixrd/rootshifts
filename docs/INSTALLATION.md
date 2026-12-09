@@ -53,7 +53,7 @@ Requires Go matching `go.mod` (currently Go 1.26):
 
 ```bash
 git clone https://github.com/samixrd/rootshifts.git
-cd rootshift
+cd rootshifts
 go build -o rootshift ./cmd/rootshift
 ./rootshift --version
 ```

@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/samixrd/rootshifts/internal/analyzer"
+	"github.com/samixrd/rootshifts/internal/config"
 	"github.com/samixrd/rootshifts/internal/report"
 )
 
@@ -251,6 +252,38 @@ func TestBundleSecretScanAndSums(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(bad, "x.json")); !os.IsNotExist(err) {
 		t.Fatalf("secret artifact must not be written")
+	}
+}
+
+// TestReadmeExampleConfigValidates guards the README's published config
+// example: the first fenced yaml block in README.md must parse through the
+// real config validator (claim-audit C21).
+func TestReadmeExampleConfigValidates(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(data)
+	start := strings.Index(text, "```yaml")
+	if start < 0 {
+		t.Fatal("README has no yaml example block")
+	}
+	rest := text[start+len("```yaml"):]
+	end := strings.Index(rest, "```")
+	if end < 0 {
+		t.Fatal("unterminated yaml block in README")
+	}
+	block := strings.TrimSpace(rest[:end])
+	if !strings.Contains(block, "rehearsal:") {
+		t.Fatalf("expected rehearsal example in README block, got: %.80q", block)
+	}
+	// The example uses flow mappings with a truncation marker in prose only;
+	// require fully concrete args (no ellipsis placeholders).
+	if strings.Contains(block, "…") || strings.Contains(block, "...") {
+		t.Fatalf("README example contains placeholder text:\n%s", block)
+	}
+	if _, err := config.Parse([]byte(block)); err != nil {
+		t.Fatalf("README example fails config validation: %v", err)
 	}
 }
 
