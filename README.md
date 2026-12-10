@@ -9,8 +9,10 @@
 [Architecture](#architecture) · [Security](#security) ·
 [Documentation](website/README.md)
 
-> Status: public source repository. **No binary release or tag has been
-> published yet** — build from source (below). Verified against the pinned
+> Status: public source repository with prerelease
+> [`v0.0.0-rc.1`](https://github.com/samixrd/rootshifts/releases/tag/v0.0.0-rc.1)
+> (not stable). Build from source or download verified release assets.
+> Verified against the pinned
 > Gno runtime `v1.8.0-rc.1`. See [Verification](docs/VERIFICATION.md) for
 > exactly what has been tested and what has not.
 
@@ -94,7 +96,7 @@ mkdir my-realm && cp your-gnomod.toml my-realm/ && cd my-realm
 ../rootshift verify --expected .rootshift/gate/report.json
 ```
 
-Release binaries (once published) install from GitHub Releases with
+Release binaries (`v0.0.0-rc.1` prerelease) install from GitHub Releases with
 SHA-256 verification — see [docs/INSTALLATION.md](docs/INSTALLATION.md)
 for Linux/macOS/Windows checksum instructions.
 
@@ -178,9 +180,9 @@ Incomplete evidence yields `INCOMPLETE`/`BLOCK`, never `ALLOW`.
 ## GitHub Action
 
 ```yaml
-- uses: samixrd/rootshifts/action@vX.Y.Z   # pinned release tag when published
+- uses: samixrd/rootshifts/action@v0.0.0-rc.1   # pinned prerelease tag
   with:
-    version: vX.Y.Z
+    version: v0.0.0-rc.1
     command: gate
     config-path: rootshift.yaml
 ```

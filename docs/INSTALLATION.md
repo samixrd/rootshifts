@@ -20,8 +20,8 @@ Download the archive for your platform from the
 Linux/macOS:
 
 ```bash
-VERSION=vX.Y.Z                      # pin an explicit tag, never "latest"
-ARCHIVE=rootshift_linux_amd64.tar.gz # or _linux_arm64 / _darwin_arm64 / _darwin_amd64
+VERSION=v0.0.0-rc.1                      # pin an explicit tag, never "latest"
+ARCHIVE=rootshifts_linux_amd64.tar.gz # or _linux_arm64 / _darwin_arm64 / _darwin_amd64
 curl -fsSLO "https://github.com/samixrd/rootshifts/releases/download/${VERSION}/${ARCHIVE}"
 curl -fsSLO "https://github.com/samixrd/rootshifts/releases/download/${VERSION}/checksums.txt"
 grep " ${ARCHIVE}$" checksums.txt | sha256sum -c -   # macOS: shasum -a 256 -c needs "  name" format: use grep | shasum -a 256 -c -
@@ -33,8 +33,8 @@ rootshift --version
 Windows (PowerShell):
 
 ```powershell
-$VERSION = "vX.Y.Z"
-$ARCHIVE = "rootshift_windows_amd64.tar.gz"
+$VERSION = "v0.0.0-rc.1"
+$ARCHIVE = "rootshifts_windows_amd64.tar.gz"
 Invoke-WebRequest "https://github.com/samixrd/rootshifts/releases/download/$VERSION/$ARCHIVE" -OutFile $ARCHIVE
 Invoke-WebRequest "https://github.com/samixrd/rootshifts/releases/download/$VERSION/checksums.txt" -OutFile checksums.txt
 $expected = (Select-String " $ARCHIVE" checksums.txt).Line.Split()[0]

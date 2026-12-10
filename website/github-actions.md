@@ -6,9 +6,9 @@ install, exact exit-code propagation.
 ## Usage (with a published release)
 
 ```yaml
-- uses: samixrd/rootshifts/action@vX.Y.Z
+- uses: samixrd/rootshifts/action@v0.0.0-rc.1
   with:
-    version: vX.Y.Z            # pinned tag; "latest" is refused
+    version: v0.0.0-rc.1            # pinned tag; "latest" is refused
     command: gate              # gate/check/rehearse/inspect/verify
     config-path: rootshift.yaml
     output-dir: .rootshift/gate

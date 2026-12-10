@@ -68,7 +68,7 @@ export default withMermaid(defineConfig({
     outline: { level: [2, 3] },
     docFooter: { prev: 'Previous', next: 'Next' },
     footer: {
-      message: 'ROOTSHIFT — verified against Gno v1.8.0-rc.1. No binary release yet; build from source. Licensed Apache-2.0.',
+      message: 'ROOTSHIFT — verified against Gno v1.8.0-rc.1. Prerelease v0.0.0-rc.1 published. Licensed Apache-2.0.',
       copyright: 'ROOTSHIFT project',
     },
   },
