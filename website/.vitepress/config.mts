@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 
-export default defineConfig({
+export default withMermaid(defineConfig({
   title: 'ROOTSHIFT',
   description: 'Gno Release & Migration Safety — rehearse realm upgrades, verify invariants, block unsafe releases.',
   lang: 'en-US',
@@ -69,4 +70,4 @@ export default defineConfig({
       copyright: 'ROOTSHIFT project',
     },
   },
-})
+}))
