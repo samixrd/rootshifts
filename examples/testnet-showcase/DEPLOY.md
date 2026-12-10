@@ -1,12 +1,13 @@
 # Deploying the Specimen to Onyx Testnet (owner-gated)
 
-**Status: NOT YET DEPLOYED.** Deployment requires a dedicated testnet-only
-key controlled by the repository owner, sufficient faucet balance, and a
-final CLA/network check at broadcast time. No key material exists in this
-environment (`gnokey list` shows no pre-existing testnet key), so the
-signing/broadcast step is intentionally pending the owner — see
-“Required owner action” below. Everything else (compile, lint, tests,
-local rehearsal, cost estimation) is complete and reproducible.
+**Status: DEPLOYED (2026-12-10).**
+
+- Realm: `gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen`
+- URL: https://onyx.testnets.gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen
+- Tx hash: `Loer5QLrSnsWJ69th9Eqq9oBeEH64ILOO/yw9OMprdE=` (base64 as reported by gnokey; hex `0x2e87abe502eb4a7b1627af6d87d12aabda017841fae082ce3bfcb0f4e329add1`)
+- Block height: 1754720 · gas used 6041705 · fee charged 10000000 ugnot (the specified gas-fee cap)
+- Observed storage after deployment: 10385 bytes, deposit 1038500 ugnot
+- Post-deploy ROOTSHIFT `inspect`/`check`/`verify`: WARN exit 0 (RPC_OBSERVED; snapshot PARTIAL 12 nodes)
 
 ## Prerequisites (owner)
 
@@ -78,12 +79,15 @@ toolchain at deploy time.)
 4. Fill the deployed path/URL/tx/hash/height into this file and the
    website Testnet Specimen page, then commit as a docs-only change.
 
-## Required owner action (single blocker)
+## Required owner action (completed for the initial deployment)
 
-Provide/confirm a **dedicated testnet-only key** (name or address +
-funded balance) and approve the deployment transaction + any CLA step.
-Do not share mnemonics or passwords. Once provided, deployment is a
-~5-minute mechanical step; all code and checks are ready.
+The owner provided a dedicated testnet-only key for this deployment; it
+was used only in a temporary WSL keybase (outside the repository) and
+shredded afterward. Any future redeployment requires the owner to
+re-supply key access through their own secure channel — never commit,
+log, or transmit key material. CLA status was checked against current
+Gno docs before broadcast (CLA currently off on every network per
+docs.gno.land); no legal agreement was signed by the agent.
 
 ## Limitations
 

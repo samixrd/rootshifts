@@ -1,6 +1,5 @@
 # ROOTSHIFT migration specimen — LIVE testnet inspection only (read-only).
-# Replace the placeholder deployer address below with the actual deployed
-# realm path before use. No rehearsal section: inspect/check/verify only.
+# Deployed specimen (see DEPLOY.md). No rehearsal section: inspect/check/verify only.
 # NOTE: live Onyx reports build_version v1.8.1-rc.1 while ROOTSHIFT's
 # verified rehearsal baseline is v1.8.0-rc.1 — declared honestly here so
 # the runtime rule does not manufacture a false mismatch (or hide one).
@@ -10,7 +9,7 @@ network:
   rpc: https://rpc.onyx.testnets.gno.land:443
   gno_version: v1.8.1-rc.1
 realm:
-  package_path: gno.land/r/g1DEPLOYERADDRESS0000000000000000000000/rootshift/migrationspecimen
+  package_path: gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen
 snapshot:
   max_nodes: 5000
   max_edges: 20000

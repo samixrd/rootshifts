@@ -42,9 +42,9 @@ withdrawals; v2 rehearsal target with a one-time `ImportState`). It is a
 demonstration fixture for the tool — not a token, wallet, or financial
 product. Local rehearsal of the specimen is fully verified
 (`LOCAL_REPLAY_VERIFIED`); live Onyx inspection with the CLI is verified
-against a real realm (`RPC_OBSERVED`). Testnet deployment of the specimen
-itself is pending a dedicated owner-controlled testnet key (see
-`examples/testnet-showcase/DEPLOY.md`) and is **not** claimed as done.
+against a real realm (`RPC_OBSERVED`). Testnet deployment of the specimen itself is complete:
+https://onyx.testnets.gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen
+(tx `Loer5QLrSnsWJ69th9Eqq9oBeEH64ILOO/yw9OMprdE=`, height 1754720) — see `examples/testnet-showcase/DEPLOY.md`.
 
 ## Links
 

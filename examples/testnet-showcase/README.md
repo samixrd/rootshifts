@@ -39,8 +39,8 @@ anything about a live chain.
 
 ## Live testnet inspection
 
-`rootshift.testnet.yaml` targets Onyx (`onyx-1`) read-only. Replace the
-placeholder deployer address with the deployed path first — see `DEPLOY.md`
-for status. Live observations are `RPC_OBSERVED`; note the live runtime
-reports `build_version v1.8.1-rc.1`, newer than ROOTSHIFT's verified
-rehearsal baseline `v1.8.0-rc.1` (kept explicit in the config on purpose).
+`rootshift.testnet.yaml` targets the deployed specimen on Onyx
+(`gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen`, https://onyx.testnets.gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen) read-only. Live observations are `RPC_OBSERVED`; note
+the live runtime reports `build_version v1.8.1-rc.1`, newer than
+ROOTSHIFT's verified rehearsal baseline `v1.8.0-rc.1` (kept explicit in
+the config on purpose). Deployment record: see `DEPLOY.md`.
