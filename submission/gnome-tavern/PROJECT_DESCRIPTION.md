@@ -49,8 +49,8 @@ itself is pending a dedicated owner-controlled testnet key (see
 ## Links
 
 - Repository: https://github.com/samixrd/rootshifts
-- Documentation site: <deployed URL recorded after Pages deployment>
-- Release: <prerelease URL recorded after publication>
+- Documentation site: https://samixrd.github.io/rootshifts/
+- Release: https://github.com/samixrd/rootshifts/releases/tag/v0.0.0-rc.1 (prerelease)
 - Demo video: <URL recorded after owner recording>
 
 ## Honest limitations

@@ -1,9 +1,9 @@
 # Installation
 
 ROOTSHIFT verifies against **Gno `v1.8.0-rc.1` only** (commit
-`fc79041f4cd1a7b3ed4b316dc5ac14162eb78730`). No binary release is published
-yet: build from source (below), or use a checksum-verified binary supplied
-through a maintainer-authorized channel for your platform.
+`fc79041f4cd1a7b3ed4b316dc5ac14162eb78730`). Prerelease `v0.0.0-rc.1`
+assets are published on GitHub Releases (see below); building from
+source (below) is equally supported.
 
 ## Prerequisites
 
@@ -25,13 +25,13 @@ go build -o rootshift ./cmd/rootshift
 
 Source builds embed the exact git commit via Go build info — no flags needed.
 
-## Release binaries (when published)
+## Release binaries
 
 Linux/macOS — download archive + `checksums.txt`, verify, install:
 
 ```bash
-VERSION=vX.Y.Z   # pin an explicit tag; never "latest"
-ARCHIVE=rootshift_linux_amd64.tar.gz   # or _linux_arm64 / _darwin_arm64 / _darwin_amd64
+VERSION=v0.0.0-rc.1   # pin an explicit tag; never "latest"
+ARCHIVE=rootshifts_linux_amd64.tar.gz   # or _linux_arm64 / _darwin_arm64 / _darwin_amd64
 curl -fsSLO https://github.com/samixrd/rootshifts/releases/download/$VERSION/$ARCHIVE
 curl -fsSLO https://github.com/samixrd/rootshifts/releases/download/$VERSION/checksums.txt
 grep " $ARCHIVE" checksums.txt | sha256sum -c -     # macOS: shasum -a 256 -c
@@ -41,7 +41,7 @@ tar -xzf $ARCHIVE
 Windows PowerShell:
 
 ```powershell
-$VERSION = "vX.Y.Z"; $ARCHIVE = "rootshift_windows_amd64.tar.gz"
+$VERSION = "v0.0.0-rc.1"; $ARCHIVE = "rootshifts_windows_amd64.tar.gz"
 Invoke-WebRequest "https://github.com/samixrd/rootshifts/releases/download/$VERSION/$ARCHIVE" -OutFile $ARCHIVE
 Invoke-WebRequest "https://github.com/samixrd/rootshifts/releases/download/$VERSION/checksums.txt" -OutFile checksums.txt
 $expected = (Select-String " $ARCHIVE" checksums.txt).Line.Split()[0]

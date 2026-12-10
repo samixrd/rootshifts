@@ -59,9 +59,9 @@ always covers the exact artifact bytes of each run.
 ## 4. Same workflow in GitHub Actions
 
 ```yaml
-- uses: samixrd/rootshifts/action@vX.Y.Z
+- uses: samixrd/rootshifts/action@v0.0.0-rc.1
   with:
-    version: vX.Y.Z
+    version: v0.0.0-rc.1
     command: gate
     config-path: examples/rehearsal/rootshift.yaml
     output-dir: .rootshift/gate

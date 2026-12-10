@@ -49,5 +49,5 @@ bash scripts/judge-demo.sh
 
 No wallet, signing, production data, or public-chain writes — ever.
 Supported runtime: **Gno `v1.8.0-rc.1`** only (see
-[Compatibility](/compatibility)). **No public release yet** — build from
+[Compatibility](/compatibility)). **Prerelease `v0.0.0-rc.1` published** — download verified assets or build from
 source or use a checksum-verified binary supplied through a maintainer-authorized channel ([Installation](/installation)).

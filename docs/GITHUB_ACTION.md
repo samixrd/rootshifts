@@ -6,9 +6,9 @@ checksum-verified binary installation and exact exit-code propagation.
 ## Usage
 
 ```yaml
-- uses: samixrd/rootshifts/action@vX.Y.Z
+- uses: samixrd/rootshifts/action@v0.0.0-rc.1
   with:
-    version: vX.Y.Z          # pinned release tag (never "latest")
+    version: v0.0.0-rc.1          # pinned release tag (never "latest")
     command: gate            # gate | check | rehearse | inspect | verify
     config-path: rootshift.yaml
     output-dir: .rootshift/gate
