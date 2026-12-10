@@ -1,0 +1,131 @@
+# ROOTSHIFT migration specimen — LOCAL rehearsal config (pinned gnodev).
+# Source state is seeded by v1 init() only (no seed calls, no public mutators).
+# For live testnet inspection use rootshift.testnet.yaml instead.
+schema_version: "1.0"
+network:
+  chain_id: dev
+  rpc: http://127.0.0.1:26657
+  gno_version: v1.8.0-rc.1
+realm:
+  package_path: gno.land/r/rootshift/migrationspecimenv2
+  upgrade_mode: new_path_migrate
+snapshot:
+  max_nodes: 5000
+  max_edges: 20000
+  max_depth: 16
+  max_bytes: 8388608
+  timeout_seconds: 60
+  concurrency: 4
+  require_complete: false
+invariants:
+  - id: schema-version
+    kind: equality
+    severity: block
+    target_path: "$.schema_version"
+    expected: 2
+  - id: treasury-preserved
+    kind: equality
+    severity: block
+    source_path: "$.treasury"
+    target_path: "$.reserve"
+  - id: fee-preserved
+    kind: equality
+    severity: block
+    source_path: "$.fee_bps"
+    target_path: "$.fee_bps"
+  - id: counter-preserved
+    kind: equality
+    severity: block
+    source_path: "$.counter"
+    target_path: "$.sequence"
+  - id: balance-conservation
+    kind: conservation
+    severity: block
+    source_path: "$.accounts[*].balance"
+    target_path: "$.participants[*].balance"
+  - id: pending-amount-conservation
+    kind: conservation
+    severity: block
+    source_path: "$.pending[*].amount"
+    target_path: "$.withdrawals[*].amount"
+  - id: accounts-count
+    kind: count
+    severity: block
+    source_path: "$.accounts"
+    target_path: "$.participants"
+  - id: pending-count
+    kind: count
+    severity: block
+    source_path: "$.pending"
+    target_path: "$.withdrawals"
+  - id: participant-ids-unique
+    kind: unique_key
+    severity: block
+    target_path: "$.participants"
+    key_field: "id"
+  - id: withdrawal-ids-unique
+    kind: unique_key
+    severity: block
+    target_path: "$.withdrawals"
+    key_field: "id"
+  - id: pending-references-intact
+    kind: reference_integrity
+    severity: block
+    target_path: "$.withdrawals"
+    key_field: "account"
+    ref_target_path: "$.participants"
+    entity_key_field: "id"
+  - id: pending-order-preserved
+    kind: ordered_sequence
+    severity: block
+    source_path: "$.pending"
+    target_path: "$.withdrawals"
+    key_field: "id"
+  - id: balances-nonnegative
+    kind: numeric_bounds
+    severity: block
+    target_path: "$.participants[*].balance"
+    min: "0"
+  - id: accounts-snapshot-equal
+    kind: snapshot_comparison
+    severity: block
+    source_path: "$.accounts"
+    target_path: "$.participants"
+  - id: pending-snapshot-equal
+    kind: snapshot_comparison
+    severity: block
+    source_path: "$.pending"
+    target_path: "$.withdrawals"
+  - id: storage-within-budget
+    kind: storage_delta
+    severity: block
+    max_storage_delta_bytes: 20000
+    max_deposit_delta_ugnot: 5000000
+rehearsal:
+  upgrade_mode: new_path_migrate
+  source:
+    package_path: gno.land/r/rootshift/migrationspecimen
+    source_dir: examples/testnet-showcase/v1
+    query_func: Snapshot
+  target:
+    package_path: gno.land/r/rootshift/migrationspecimenv2
+    source_dir: examples/testnet-showcase/v2
+    query_func: Snapshot
+  migration:
+    # Gno-native entrypoint executed by the local runtime (typed args).
+    # Adapter "" defaults to gnodev-staging; use "gnokey" for the single-node flow.
+    adapter: "gnodev-staging"
+    entrypoint: ImportState
+    args:
+      - "alice=100000,bob=250000,carol=75000"
+      - "w-001=alice=5000;w-002=bob=12000;w-003=alice=3000;w-004=carol=9000"
+      - "g1treasuryvault0000000000000000000000001"
+      - "250"
+      - "5"
+  runtime:
+    rpc_host: "127.0.0.1"
+    timeout_seconds: 180
+    cleanup_on_exit: true
+  storage_budget:
+    max_storage_delta_bytes: 20000
+    max_deposit_delta_ugnot: 5000000

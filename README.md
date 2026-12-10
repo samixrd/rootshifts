@@ -215,7 +215,8 @@ checksummed. Details: [Security](docs/CLI_REFERENCE.md) ·
 ## Documentation & contribution
 
 - Developer website (local build): [website/README.md](website/README.md) ·
-  Architecture diagram: [website/architecture.md](website/architecture.md)
+  Architecture diagram: [website/architecture.md](website/architecture.md) ·
+  Testnet specimen: [website/testnet-specimen.md](website/testnet-specimen.md)
 - CLI: [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md) ·
   Installation: [docs/INSTALLATION.md](docs/INSTALLATION.md) ·
   Demo walkthrough: [docs/END_TO_END_DEMO.md](docs/END_TO_END_DEMO.md)
