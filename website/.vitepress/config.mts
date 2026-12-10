@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
 export default withMermaid(defineConfig({
+  base: '/rootshifts/',
   title: 'ROOTSHIFT',
   description: 'Gno Release & Migration Safety — rehearse realm upgrades, verify invariants, block unsafe releases.',
   lang: 'en-US',
@@ -59,6 +60,7 @@ export default withMermaid(defineConfig({
         text: 'Tutorial',
         items: [
           { text: 'Vault Migration Tutorial', link: '/migration-tutorial' },
+          { text: 'Testnet Migration Specimen', link: '/testnet-specimen' },
         ],
       },
     ],

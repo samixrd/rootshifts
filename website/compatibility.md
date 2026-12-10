@@ -4,7 +4,8 @@
 
 | Gno version | Status |
 |---|---|
-| `v1.8.0-rc.1` @ `fc79041f4cd1a7b3ed4b316dc5ac14162eb78730` | ✅ **Verified** — all dogfood, demo, and integration results in this doc set |
+| `v1.8.0-rc.1` @ `fc79041f4cd1a7b3ed4b316dc5ac14162eb78730` | ✅ **Verified rehearsal baseline** — all dogfood, demo, and integration results in this doc set |
+| Live Onyx inspection (`build_version v1.8.1-rc.1`, observed 2026-12-09) | ⚠️ **Inspection tested live** (`inspect`/`check` against `gno.land/r/gnoland/wugnot`: WARN, PARTIAL snapshot, RPC_OBSERVED) — rehearsal on that runtime is **not** verified and is not claimed |
 | Any other version | ❓ Untested — do not assume flags/query shapes/genesis formats carry over |
 
 Runtime-version mismatches against `network.gno_version` surface as
