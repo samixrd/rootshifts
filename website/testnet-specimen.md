@@ -22,10 +22,10 @@ no real funds, no user data**.
 
 ## Live status (honest)
 
-- **Not yet deployed.** Deployment requires a dedicated testnet-only key
-  plus faucet funds and a same-day CLA/network check; no such key exists
-  in the build environment, so signing/broadcasting was deliberately not
-  performed. Exact owner steps: `examples/testnet-showcase/DEPLOY.md`.
+- **Deployed 2026-12-10** at `gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen` —
+  https://onyx.testnets.gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen (tx `Loer5QLrSnsWJ69th9Eqq9oBeEH64ILOO/yw9OMprdE=`, height 1754720).
+  ROOTSHIFT `inspect`/`check`/`verify` against it return WARN with
+  `RPC_OBSERVED` evidence (storage 10385 B / 1038500 ugnot observed).
 - **Live inspection path is verified:** ROOTSHIFT `inspect`/`check`
   against a real Onyx realm (`gno.land/r/gnoland/wugnot`, 2026-12-09)
   returned `WARN` with `RPC_OBSERVED` evidence (snapshot PARTIAL — 38
