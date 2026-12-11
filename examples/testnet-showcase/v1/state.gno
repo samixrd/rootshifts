@@ -25,21 +25,25 @@ var treasury string
 var feeBps int64
 var counter int64
 
-func init() {
-	accounts = []Account{
-		{ID: "alice", Balance: 100000},
-		{ID: "bob", Balance: 250000},
-		{ID: "carol", Balance: 75000},
+func padNum(i int, width int) string {
+	s := strconv.Itoa(i)
+	for len(s) < width {
+		s = "0" + s
 	}
-	pending = []Pending{
-		{ID: "w-001", Account: "alice", Amount: 5000},
-		{ID: "w-002", Account: "bob", Amount: 12000},
-		{ID: "w-003", Account: "alice", Amount: 3000},
-		{ID: "w-004", Account: "carol", Amount: 9000},
+	return s
+}
+
+func init() {
+	for i := 1; i <= 12; i++ {
+		accounts = append(accounts, Account{ID: "user-" + padNum(i, 2), Balance: 25000 + int64(i)*13750})
+	}
+	for j := 1; j <= 24; j++ {
+		acct := accounts[(j*7)%12]
+		pending = append(pending, Pending{ID: "w-" + padNum(j, 3), Account: acct.ID, Amount: 1000 + int64(j)*733})
 	}
 	treasury = "g1treasuryvault0000000000000000000000001"
 	feeBps = 250
-	counter = 5
+	counter = 25
 }
 
 // Snapshot exports the full semantic v1 state as JSON for independent
@@ -66,9 +70,16 @@ func Snapshot() string {
 
 // Render is the read-only gnoweb entrypoint. It exposes no mutation.
 func Render(path string) string {
-	out := "ROOTSHIFT migration specimen (v1)\n"
-	out += "accounts=" + strconv.Itoa(len(accounts)) + " pending=" + strconv.Itoa(len(pending))
-	out += " treasury=" + treasury + " fee_bps=" + strconv.FormatInt(feeBps, 10)
-	out += " counter=" + strconv.FormatInt(counter, 10)
+	out := "# ROOTSHIFT Migration Specimen (v1)\n\n"
+	out += "Synthetic demo state for migration rehearsal. No tokens, no real funds.\n\n"
+	out += "| Account | Balance |\n|---|---|\n"
+	for _, a := range accounts {
+		out += "| " + a.ID + " | " + strconv.FormatInt(a.Balance, 10) + " |\n"
+	}
+	out += "\n| Pending | Account | Amount |\n|---|---|---|\n"
+	for _, p := range pending {
+		out += "| " + p.ID + " | " + p.Account + " | " + strconv.FormatInt(p.Amount, 10) + " |\n"
+	}
+	out += "\ntreasury=" + treasury + " fee_bps=" + strconv.FormatInt(feeBps, 10) + " counter=" + strconv.FormatInt(counter, 10)
 	return out
 }

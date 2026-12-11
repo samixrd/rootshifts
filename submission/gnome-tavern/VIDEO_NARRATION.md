@@ -5,10 +5,11 @@ has to survive. On Gno, redeployment can reset state, and a migration that
 drops a single pending withdrawal is a silent loss. Unit tests don't check
 that. ROOTSHIFT does.
 
-This is the migration specimen: a small synthetic realm with three
-accounts and an ordered queue of pending withdrawals, seeded
-deterministically. It has no tokens and no real funds — it exists to be
-migrated safely, or measurably not.
+This is the migration specimen: a synthetic realm whose local rehearsal
+dataset holds twelve accounts and twenty-four ordered pending
+withdrawals, seeded deterministically — the deployed testnet instance
+holds the original smaller seed. It has no tokens and no real funds —
+it exists to be migrated safely, or measurably not.
 
 First, live inspection. ROOTSHIFT reads this realm over RPC — read-only.
 It reports exactly what it could observe: a bounded snapshot, what was
