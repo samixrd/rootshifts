@@ -11,7 +11,7 @@ export default withMermaid(defineConfig({
   head: [
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'ROOTSHIFT — Gno Release & Migration Safety' }],
-    ['meta', { property: 'og:description', content: 'Rehearse Gno realm upgrades, verify state invariants, and block unsafe releases before deployment. Verified against Gno v1.8.0-rc.1; no public release yet.' }],
+    ['meta', { property: 'og:description', content: 'Rehearse Gno realm upgrades, verify state invariants, and block unsafe releases before deployment. Verified against Gno v1.8.0-rc.1; prerelease v0.0.0-rc.1 published.' }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'theme-color', content: '#6366f1' }],
   ],

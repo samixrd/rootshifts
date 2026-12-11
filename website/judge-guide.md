@@ -62,10 +62,9 @@ mkdir my-realm && cp your-gnomod.toml my-realm/ && cd my-realm
 
 ## 5. Distribution notes
 
-This repository is private and no release is published: judges either use
-their granted source access (exact commit above) or an explicitly
-authorized, checksum-verified binary
-(maintainers record source commit, SHA-256, and build provenance for any
-such transfer). The website itself
+This repository is public. Judges can clone it directly (exact commit
+above) or download the checksum-verified prerelease assets from GitHub
+Releases (`v0.0.0-rc.1`; verify against the published `checksums.txt`
+before executing). The website itself
 builds offline after `npm ci` — see `website/README.md`. **Nothing here
 requires contacting the maintainers.**
