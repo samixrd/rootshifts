@@ -1,57 +1,35 @@
-# Demo Script (2–3 minutes, real output only)
+# Demo Script — 60 seconds (record this, edit with Claude/your editor)
 
-Prerequisites on the recording machine: ROOTSHIFT built from the repo,
-pinned Gno toolchain env (`GNOROOT`, `GNODEV_BIN`, `GNOKEY_BIN`), network
-access to Onyx RPC for the live-inspection segment.
+Narration text: `VIDEO_NARRATION.md` (teleprompter format).
+Captions: `CAPTIONS.srt`. Shots: `VIDEO_SHOTLIST.md`.
 
-## 0:00–0:20 — Problem
+## One-minute flow
 
-- Show realm v1 `Snapshot()` state (accounts, pending queue).
-- Narration: upgrades move persistent state; a dropped record is a lost
-  withdrawal. Unit tests don't check whole-state survival.
+| Time | Screen | Command / action | Say |
+|---|---|---|---|
+| 0:00 | gnoweb specimen page | open https://onyx.testnets.gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen | Problem hook |
+| 0:08 | terminal | `gnokey query vm/qeval_json -remote https://rpc.onyx.testnets.gno.land:443 -data "gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen.Snapshot()"` | "actual state, read-only" |
+| 0:20 | terminal | `rootshift inspect --config examples/testnet-showcase/rootshift.testnet.yaml` | RPC_OBSERVED, bounded, no proof claimed |
+| 0:32 | terminal | `rootshift gate --config examples/testnet-showcase/rootshift.yaml` | rehearsal healthy → WARN/0 |
+| 0:47 | terminal | `rootshift gate --config /tmp/spec-defect.yaml` | defect → BLOCK/2, expected 24 got 23 |
+| 0:57 | repo page | show github.com/samixrd/rootshifts | close line |
 
-## 0:20–0:45 — The Gno component
+`/tmp/spec-defect.yaml` = specimen config with target swapped to
+`examples/testnet-showcase/v2-defect-lost` (one-line sed, shown on
+screen if time allows, else prepared before recording — say so honestly
+if prepared).
 
-- Open the specimen realm page (after owner deployment) or, until then,
-  the local `gnodev` Render output for `examples/testnet-showcase/v1`.
-- Show deterministic seeded state: 3 accounts, 4 pending withdrawals.
-- Be explicit: synthetic demo data, no tokens/funds.
+## How a developer uses ROOTSHIFT (show this flow, don't just describe it)
 
-## 0:45–1:10 — Live inspection (read-only)
+1. Download the prerelease binary (checksum-verify) or `go build`.
+2. `rootshift init` in your realm project (derives from `gnomod.toml`).
+3. Edit `rootshift.yaml`: your RPC, budgets, invariants, rehearsal section
+   (source/target paths + your migration entrypoint + `Snapshot()` export).
+4. `rootshift gate` locally → read `report.md`.
+5. Add the GitHub Action (`uses: samixrd/rootshifts/action@v0.0.0-rc.1`)
+   so the same gate blocks bad releases in CI.
+6. After deploying, `rootshift verify --expected .rootshift/gate/report.json`.
 
-```bash
-rootshift inspect --config examples/testnet-showcase/rootshift.testnet.yaml
-rootshift check   --config examples/testnet-showcase/rootshift.testnet.yaml
-```
-
-- Show `RPC_OBSERVED` findings, PARTIAL coverage honesty, storage values.
-- If specimen deployment is still pending, inspect
-  `gno.land/r/gnoland/wugnot` (verified live) and say so plainly.
-
-## 1:10–1:55 — Local rehearsal: healthy, then defective
-
-```bash
-bash scripts/judge-demo.sh        # or the two gate commands below
-rootshift gate --config examples/testnet-showcase/rootshift.yaml --output .rootshift/specimen
-# WARN exit 0 — all invariants pass
-rootshift gate --config /tmp/spec-defect.yaml --output .rootshift/specimen-defect
-# BLOCK exit 2 — INV-pending-count FAIL expected 4 got 3
-```
-
-- Open `report.md`: failed invariant, expected vs observed, remediation.
-
-## 1:55–2:25 — Fixed + evidence
-
-- Re-run healthy gate; show `SHA256SUMS.txt` verification and the
-  storage delta (+657 B / +65700 ugnot on the vault fixture lineage).
-- State evidence classes plainly: rehearsal = `LOCAL_REPLAY_VERIFIED`;
-  live reads = `RPC_OBSERVED`; nothing here is app-hash proof.
-
-## 2:25–2:45 — CI gate
-
-- Show the GitHub Actions run for the demo repo/branch: green on healthy,
-  red (exit 2) on defect, evidence artifact attached.
-- Close: same binary, same decision, locally and in CI.
-
-Recording notes: terminal font ≥16px, `TERM` clean, no wallet windows,
-no secrets on screen. Record the actual terminal — no edited outputs.
+Prerequisite friction is real and shown honestly: rehearsal needs the
+pinned Gno toolchain (`scripts/bootstrap-gno.sh` + `GNOROOT`); the demo
+script checks and names the remedy instead of failing obscurely.

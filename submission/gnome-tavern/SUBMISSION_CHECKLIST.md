@@ -22,10 +22,10 @@ Category: **Developer Tool** · Project: ROOTSHIFT
 - [ ] Verify https://samixrd.github.io/rootshifts/ loads (home, judge-guide, testnet-specimen)
 - [ ] Set repository homepage URL to the verified Pages URL
 
-## Demo video (2:23, rendered from captured live sessions)
-- [x] Script, shotlist, narration, captions prepared (`DEMO_SCRIPT.md` etc.)
-- [x] `demo.mp4` rendered from unedited captured terminal output (live specimen query + inspect + healthy/defect gates + checksums)
-- [ ] Owner: upload `demo.mp4` (unlisted) and paste URL into `PROJECT_DESCRIPTION.md` + DoraHacks form
+## Demo video (60 seconds, owner-recorded)
+- [x] Teleprompter script, shotlist, captions prepared (`VIDEO_NARRATION.md`, 60s version)
+- [ ] Owner: record following the script (real terminal + live realm page), upload unlisted
+- [ ] Paste video URL into `PROJECT_DESCRIPTION.md` + DoraHacks form
 
 ## DoraHacks submission (owner only — agent must not submit)
 - [ ] Project name/tagline/category (Developer Tool)
