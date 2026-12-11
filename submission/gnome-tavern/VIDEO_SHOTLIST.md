@@ -1,15 +1,14 @@
-# Video Shotlist
+# Video Shotlist — 60 seconds
 
-| # | Time | Shot | On-screen content | Notes |
-|---|---|---|---|---|
-| 1 | 0:00 | Terminal, repo root | `ls examples/testnet-showcase` + v1 Snapshot output | State the problem in narration |
-| 2 | 0:20 | Browser (deployed realm Render) or local gnodev web | Realm Render page | If testnet deployment pending: stay in terminal, say so |
-| 3 | 0:45 | Terminal | `rootshift inspect` + `check` live output | Point at PARTIAL/coverage + RPC_OBSERVED lines |
-| 4 | 1:10 | Terminal | Healthy `gate` run (WARN, exit 0) | Scroll report.md invariants |
-| 5 | 1:30 | Terminal | Defect `gate` run (BLOCK, INV-pending-count) | Pause on expected 4 vs got 3 |
-| 6 | 1:55 | Terminal | Fixed rerun + `sha256sum -c SHA256SUMS.txt` | Show checksums OK |
-| 7 | 2:25 | Browser | GitHub Actions run + artifact download | Green/red runs side by side if available |
+| # | Time | Shot | On-screen |
+|---|---|---|---|
+| 1 | 0:00 | Browser | Live specimen realm page (Render output visible) |
+| 2 | 0:08 | Terminal | `gnokey query` Snapshot — pause on JSON output |
+| 3 | 0:20 | Terminal | `rootshift inspect` — PARTIAL line + evidence written |
+| 4 | 0:32 | Terminal | `rootshift gate` healthy — scroll to WARN line, exit echo |
+| 5 | 0:47 | Terminal | `rootshift gate` defect — BLOCK + INV-pending-count line |
+| 6 | 0:57 | Browser | GitHub repo root (README + releases link) |
 
-Rules: real terminal output only; no fake data overlays; blur nothing
-except (none needed — no secrets exist in demo envs); keep each command's
-exit line visible.
+Rules: real output only, no edits to terminal text (cuts between
+commands are fine), font ≥16px, no secrets/keys on screen. If the live
+RPC is slow, keep the wait or cut it — never fake the output.

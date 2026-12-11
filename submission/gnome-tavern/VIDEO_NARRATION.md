@@ -1,40 +1,81 @@
-# Video Narration (read verbatim, ~350 words / ~2.5 min)
+# Demo Video Script — 60 seconds (teleprompter)
 
-"When you upgrade a Gno realm, the code changes — but your users' state
-has to survive. On Gno, redeployment can reset state, and a migration that
-drops a single pending withdrawal is a silent loss. Unit tests don't check
-that. ROOTSHIFT does.
+Read the **bold lines** aloud. Everything in `[brackets]` is a screen
+direction — do not read it. Run every command live on screen; cut
+between shots in your editor. Total target: **55–65 seconds**.
 
-This is the migration specimen: a synthetic realm whose local rehearsal
-dataset holds twelve accounts and twenty-four ordered pending
-withdrawals, seeded deterministically — the deployed testnet instance
-holds the original smaller seed. It has no tokens and no real funds —
-it exists to be migrated safely, or measurably not.
+---
 
-First, live inspection. ROOTSHIFT reads this realm over RPC — read-only.
-It reports exactly what it could observe: a bounded snapshot, what was
-omitted, storage and deposit values, and an evidence class of
-RPC_OBSERVED. No proofs are claimed, because VM queries on this runtime
-don't provide them.
+**[0:00 · SHOW: gnoweb specimen page, full screen]**
 
-Now the local rehearsal. ROOTSHIFT deploys version one in a disposable
-local node, captures its state, deploys version two, and runs the actual
-Gno migration entrypoint inside the real virtual machine. Then it captures
-version two independently and checks sixteen invariants: balances
-conserved exactly, every pending record present, IDs unique, references
-intact, queue order preserved, storage within budget. This run passes —
-WARN, exit zero — with the warnings spelled out, not hidden.
+"Every Gno realm upgrade risks its users' state. One dropped record in a
+migration — one lost withdrawal. ROOTSHIFT catches that *before* deploy."
 
-Now the same migration with one defect: the import drops the last pending
-withdrawal. Same command, same engine: BLOCK, exit two. The report names
-the failed invariant — expected twenty-four pending records, found
-twenty-three — with the observed values attached. That is a release you
-must not ship.
+**[0:08 · SHOW: terminal, type exactly:]**
 
-Fix the import, re-run: WARN again, evidence checksummed. The identical
-binary runs in GitHub Actions and fails the job on BLOCK.
+```bash
+gnokey query vm/qeval_json -remote https://rpc.onyx.testnets.gno.land:443 \
+  -data "gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootshift/migrationspecimen.Snapshot()"
+```
 
-ROOTSHIFT is a developer tool with a demonstration realm — not a
-dApp. Local rehearsal is local evidence; live inspection is observation.
-Neither is dressed up as cryptographic proof. That's the point: decisions
-you can audit."
+**[PAUSE 2s on output — the real seeded JSON: 3 accounts, 4 pending.]**
+
+"This realm is live on Onyx testnet. This is its actual state — fetched
+read-only, no keys, no signing."
+
+**[0:20 · SHOW: terminal, type exactly:]**
+
+```bash
+rootshift inspect --config examples/testnet-showcase/rootshift.testnet.yaml
+```
+
+**[PAUSE 2s — PARTIAL snapshot line + WARN check verdict.]**
+
+"ROOTSHIFT inspects it as-is: bounded snapshot, storage and deposit
+measured, evidence class RPC_OBSERVED. No proof is claimed, because the
+runtime provides none — and it says so."
+
+**[0:32 · SHOW: terminal, type exactly:]**
+
+```bash
+rootshift gate --config examples/testnet-showcase/rootshift.yaml
+```
+
+**[PAUSE on `ROOTSHIFT GATE: WARN` + exit line. Let it finish (~10s), cut filler.]**
+
+"Now the rehearsal. Version one deploys locally, thirty state records —
+twelve accounts, twenty-four pending withdrawals. Version two migrates
+it inside the real Gno VM. Sixteen invariants: balances conserved,
+nothing dropped, order kept. WARN, exit zero."
+
+**[0:47 · SHOW: terminal, type exactly:]**
+
+```bash
+rootshift gate --config /tmp/spec-defect.yaml
+```
+
+**[PAUSE 2s on `INV-pending-count` FAIL → BLOCK. Zoom mentally: expected 24, got 23.]**
+
+"Same migration, one defect: the import drops the last withdrawal.
+Expected twenty-four pending records, found twenty-three. BLOCK — exit
+two. That release does not ship."
+
+**[0:57 · SHOW: repo page + `scripts/judge-demo.sh` command typed, don't run]**
+
+"One binary. Locally and in CI. github.com/samixrd/rootshifts — try the
+judge demo."
+
+**[END · freeze on repo page 2s]**
+
+---
+
+## Recording checklist (for the editor — Claude or you)
+
+- Resolution 1280×720+, terminal font ≥16px, dark terminal background.
+- Record each command in a **fresh shell**; if a command is slow, cut
+  the wait — never edit the output text itself.
+- Captions: burn from `CAPTIONS.srt` (60 s version) or YouTube auto-sync
+  to narration audio.
+- No wallet windows, no keys, no secrets on screen at any point.
+- Export: MP4, H.264, faststart; upload unlisted; paste URL into
+  `PROJECT_DESCRIPTION.md`.
