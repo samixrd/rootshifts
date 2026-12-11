@@ -98,8 +98,8 @@ func cmdGate(args []string, stdout, stderr io.Writer) int {
 		res := rehearsal.Run(ctx, cfg, rehearsal.RunOptions{
 			ToolVersion: toolVersion(),
 			GnodevBin:   firstStr(envOr("GNODEV_BIN", ""), runtimeBin(cfg.Rehearsal, true), "gnodev"),
-			GnokeyBin: firstStr(envOr("GNOKEY_BIN", ""), runtimeBin(cfg.Rehearsal, false), "gnokey"),
-			GnoRoot:   firstStr(envOr("GNOROOT", ""), envOr("GNO_ROOT", ""), gnoRootOf(cfg)),
+			GnokeyBin:   firstStr(envOr("GNOKEY_BIN", ""), runtimeBin(cfg.Rehearsal, false), "gnokey"),
+			GnoRoot:     firstStr(envOr("GNOROOT", ""), envOr("GNO_ROOT", ""), gnoRootOf(cfg)),
 		})
 		// Preflight check phase is subsumed by rehearsal's analyzer merge;
 		// record it honestly.
