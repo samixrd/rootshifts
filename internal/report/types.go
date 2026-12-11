@@ -13,7 +13,7 @@ const (
 	// SchemaVersion is the canonical Stage 2 report schema version.
 	SchemaVersion = "1.0"
 	// DefaultToolVersion identifies the Stage 2 report producer when no build commit is injected.
-	DefaultToolVersion = "rootshift/phase2-stage2"
+	DefaultToolVersion = "rootshift/dev"
 )
 
 // SnapshotCoverageSummary summarizes bounded Stage 1 snapshot coverage.

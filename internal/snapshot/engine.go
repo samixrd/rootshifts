@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	toolIdentifier = "rootshift/phase2-stage1"
+	toolIdentifier = "rootshift/dev"
 )
 
 // Snapshotter defines the bounded realm snapshot capture interface.

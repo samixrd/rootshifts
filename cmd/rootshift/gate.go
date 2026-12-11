@@ -96,7 +96,8 @@ func cmdGate(args []string, stdout, stderr io.Writer) int {
 		sub := cf
 		sub.outputDir = cf.outputDir
 		res := rehearsal.Run(ctx, cfg, rehearsal.RunOptions{
-			GnodevBin: firstStr(envOr("GNODEV_BIN", ""), runtimeBin(cfg.Rehearsal, true), "gnodev"),
+			ToolVersion: toolVersion(),
+			GnodevBin:   firstStr(envOr("GNODEV_BIN", ""), runtimeBin(cfg.Rehearsal, true), "gnodev"),
 			GnokeyBin: firstStr(envOr("GNOKEY_BIN", ""), runtimeBin(cfg.Rehearsal, false), "gnokey"),
 			GnoRoot:   firstStr(envOr("GNOROOT", ""), envOr("GNO_ROOT", ""), gnoRootOf(cfg)),
 		})

@@ -26,6 +26,7 @@ type RunOptions struct {
 	GnodevBin     string
 	GnokeyBin     string
 	GnoRoot       string
+	ToolVersion   string // report producer version; empty uses report.DefaultToolVersion
 	ClientFactory func(rpcAddress string) (chain.ChainClient, error)
 }
 
@@ -98,9 +99,14 @@ func Run(ctx context.Context, cfg config.Config, opts RunOptions) ExecutionResul
 		return res
 	}
 
+	toolVer := opts.ToolVersion
+	if toolVer == "" {
+		toolVer = report.DefaultToolVersion
+	}
+
 	if cfg.Rehearsal == nil {
 		execErr = fmt.Errorf("rehearsal configuration is required")
-		res.Report = blockedReport(cfg, execErr.Error())
+		res.Report = blockedReport(cfg, toolVer, execErr.Error())
 		return finish()
 	}
 	r := cfg.Rehearsal
@@ -156,7 +162,7 @@ func Run(ctx context.Context, cfg config.Config, opts RunOptions) ExecutionResul
 	})
 	if err != nil {
 		execErr = err
-		res.Report = blockedReport(cfg, err.Error())
+		res.Report = blockedReport(cfg, toolVer, err.Error())
 		return finish()
 	}
 
@@ -254,7 +260,7 @@ func Run(ctx context.Context, cfg config.Config, opts RunOptions) ExecutionResul
 	}
 	res.Invariants = invRep
 
-	analysis, rep := buildAnalysisAndReport(cfg, before, after, invRep, afterStatus, execErr, res.Interrupted, lastRPC)
+	analysis, rep := buildAnalysisAndReport(cfg, toolVer, before, after, invRep, afterStatus, execErr, res.Interrupted, lastRPC)
 	res.Analysis = analysis
 	res.Report = rep
 	if execErr != nil {
@@ -512,7 +518,7 @@ func capturePhase(ctx context.Context, client chain.ChainClient, pkgPath, queryF
 }
 
 func buildAnalysisAndReport(
-	cfg config.Config,
+	cfg config.Config, toolVer string,
 	before, after invariants.PhaseState,
 	invRep invariants.EvaluationReport,
 	afterStatus *chain.Status,
@@ -629,15 +635,15 @@ func buildAnalysisAndReport(
 		Observations: obs, Findings: findings, Policy: policy,
 		EvidenceClassifications: classes,
 	}
-	rep, rerr := report.Build(result, report.BuildOptions{ToolVersion: "rootshift/phase2-stage3"})
+	rep, rerr := report.Build(result, report.BuildOptions{ToolVersion: toolVer})
 	if rerr != nil {
 		// Fallback minimal blocked report (Build requires package path + decision).
-		return result, blockedReport(cfg, rerr.Error())
+		return result, blockedReport(cfg, toolVer, rerr.Error())
 	}
 	return result, rep
 }
 
-func blockedReport(cfg config.Config, reason string) report.Report {
+func blockedReport(cfg config.Config, toolVer string, reason string) report.Report {
 	analysisCfg := cfg
 	if cfg.Rehearsal != nil {
 		analysisCfg.Realm.PackagePath = cfg.Rehearsal.Target.PackagePath
@@ -667,9 +673,9 @@ func blockedReport(cfg config.Config, reason string) report.Report {
 		Findings: []analyzer.Finding{finding}, Policy: policy,
 		EvidenceClassifications: []chain.EvidenceClass{analyzer.EvidenceUnverified, analyzer.EvidenceLocalReplayVerified},
 	}
-	rep, err := report.Build(result, report.BuildOptions{ToolVersion: "rootshift/phase2-stage3"})
+	rep, err := report.Build(result, report.BuildOptions{ToolVersion: toolVer})
 	if err != nil {
-		return report.Report{SchemaVersion: report.SchemaVersion, ToolVersion: "rootshift/phase2-stage3",
+		return report.Report{SchemaVersion: report.SchemaVersion, ToolVersion: toolVer,
 			TargetPackage: analysisCfg.Realm.PackagePath, Policy: policy, Findings: []analyzer.Finding{finding}}
 	}
 	return rep

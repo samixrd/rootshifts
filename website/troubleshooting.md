@@ -49,6 +49,25 @@ externally (SIGKILL), remove leftover `/tmp/rootshift-rehearsal-*` dirs
 manually. Report genuine orphaned `gnodev` processes as bugs with the
 timeline attached.
 
+## `gofmt -l` flags every file (Windows checkouts)
+
+On Windows, Git may check files out with CRLF line endings
+(`core.autocrlf=true`), which makes `gofmt -l` list all files even though
+the committed blobs are LF-clean. Verify against the blobs instead:
+`git show HEAD:<path> | gofmt -d` should be empty, or clone inside
+WSL2/Linux where checkout is LF. This is a local checkout artifact, not
+a formatting defect in the repository.
+
+## Live RPC slow or timing out
+
+Testnet endpoints can be congested: `/status` may answer while
+`abci_query` times out, and load-balanced nodes may momentarily disagree
+on height. ROOTSHIFT surfaces this honestly (UNVERIFIED/BLOCK/INCOMPLETE,
+never a fabricated PASS). Retry after a few minutes; for reproducible
+results prefer the local judge demo (`scripts/judge-demo.sh`), which
+needs no network. A timeout is evidence about the *endpoint's current
+health*, not about your realm.
+
 ## GitHub Action installation errors
 - Checksum mismatch / unsupported platform errors abort before execution
   (by design — never bypass). Confirm the pinned `version`, platform
