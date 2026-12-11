@@ -17,7 +17,7 @@ bounded snapshot coverage, storage values. No proof is claimed.
 00:01:10,000 --> 00:01:55,000
 Local rehearsal runs the real Gno VM migration.
 Healthy: WARN, exit 0. Defective import: BLOCK, exit 2.
-Expected four pending records, found three.
+Expected 24 pending records, found 23.
 
 5
 00:01:55,000 --> 00:02:25,000
