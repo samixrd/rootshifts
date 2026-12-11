@@ -46,7 +46,7 @@ const (
 	exitError       = 1
 	exitBlock       = 2
 	exitIncomplete  = 3
-	toolVersionName = "rootshift/phase2-stage4"
+	toolVersionName = "rootshift/dev"
 )
 
 func main() {

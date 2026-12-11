@@ -105,9 +105,10 @@ func runRehearsal(cf commonFlags, cfg config.Config, stdout, stderr io.Writer) i
 	ctx, cancel := cf.ctx()
 	defer cancel()
 	res := rehearsal.Run(ctx, cfg, rehearsal.RunOptions{
-		GnodevBin: firstStr(envOr("GNODEV_BIN", ""), runtimeBin(cfg.Rehearsal, true), "gnodev"),
-		GnokeyBin: firstStr(envOr("GNOKEY_BIN", ""), runtimeBin(cfg.Rehearsal, false), "gnokey"),
-		GnoRoot:   firstStr(envOr("GNOROOT", ""), envOr("GNO_ROOT", ""), gnoRootOf(cfg)),
+		ToolVersion: toolVersion(),
+		GnodevBin:   firstStr(envOr("GNODEV_BIN", ""), runtimeBin(cfg.Rehearsal, true), "gnodev"),
+		GnokeyBin:   firstStr(envOr("GNOKEY_BIN", ""), runtimeBin(cfg.Rehearsal, false), "gnokey"),
+		GnoRoot:     firstStr(envOr("GNOROOT", ""), envOr("GNO_ROOT", ""), gnoRootOf(cfg)),
 	})
 	if err := writeRehearsalBundle(cf.outputDir, res); err != nil {
 		fmt.Fprintln(stderr, "rootshift rehearse:", err)
