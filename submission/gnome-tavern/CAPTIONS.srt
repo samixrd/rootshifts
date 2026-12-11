@@ -1,34 +1,30 @@
 1
-00:00:00,000 --> 00:00:08,000
-Every Gno realm upgrade risks its users' state.
-One dropped record in a migration — one lost withdrawal.
-ROOTSHIFT catches that before deploy.
+00:00:00,000 --> 00:00:20,000
+When you upgrade a Gno realm, the code changes.
+Your users' state has to survive. ROOTSHIFT checks that.
 
 2
-00:00:08,000 --> 00:00:20,000
-This realm is live on Onyx testnet.
-This is its actual state — fetched read-only,
-no keys, no signing.
+00:00:20,000 --> 00:00:45,000
+This is the migration specimen: synthetic accounts and an
+ordered queue of pending withdrawals. No tokens, no real funds.
 
 3
-00:00:20,000 --> 00:00:32,000
-ROOTSHIFT inspects it as-is: bounded snapshot,
-storage and deposit measured, evidence RPC_OBSERVED.
-No proof is claimed, because the runtime provides none.
+00:00:45,000 --> 00:01:10,000
+Live inspection is read-only: RPC_OBSERVED evidence,
+bounded snapshot coverage, storage values. No proof is claimed.
 
 4
-00:00:32,000 --> 00:00:47,000
-Local rehearsal: twelve accounts, twenty-four pending withdrawals.
-Version two migrates inside the real Gno VM.
-Sixteen invariants pass — WARN, exit zero.
+00:01:10,000 --> 00:01:55,000
+Local rehearsal runs the real Gno VM migration.
+Healthy: WARN, exit 0. Defective import: BLOCK, exit 2.
+Expected 24 pending records, found 23.
 
 5
-00:00:47,000 --> 00:00:57,000
-Same migration, one defect: a dropped withdrawal.
-Expected 24 pending records, found 23.
-BLOCK — exit two. That release does not ship.
+00:01:55,000 --> 00:02:25,000
+Fixed migration passes again. Evidence is checksummed.
+Local evidence is not live-chain proof.
 
 6
-00:00:57,000 --> 00:01:02,000
-One binary. Locally and in CI.
-github.com/samixrd/rootshifts — try the judge demo.
+00:02:25,000 --> 00:02:45,000
+The same binary gates releases in CI.
+ROOTSHIFT: rehearse, verify invariants, block unsafe releases.

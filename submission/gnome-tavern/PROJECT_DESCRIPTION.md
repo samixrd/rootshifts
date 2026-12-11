@@ -51,8 +51,9 @@ https://onyx.testnets.gno.land/r/g1wca8u975g3cdc4cm6hnfxty2xhuj2zq898fxjm/rootsh
 - Repository: https://github.com/samixrd/rootshifts
 - Documentation site: https://samixrd.github.io/rootshifts/
 - Release: https://github.com/samixrd/rootshifts/releases/tag/v0.0.0-rc.1 (prerelease)
-- Demo video: <owner-recorded 60s demo URL — recording script in
-  `VIDEO_NARRATION.md`>
+- Demo video: `demo.mp4` in this directory (2:23, rendered from captured
+  live terminal sessions — outputs unedited). Public video URL pending
+  owner upload.
 
 ## Honest limitations
 
