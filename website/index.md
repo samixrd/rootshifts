@@ -27,6 +27,13 @@ features:
     details: Exact-arithmetic conservation, counts, uniqueness, references, ordering, bounds, and storage budgets decide ALLOW / WARN / BLOCK / INCOMPLETE.
 ---
 
+Build from source and check the embedded commit:
+
+```bash
+git clone https://github.com/samixrd/rootshifts.git && cd rootshifts
+go build -o rootshift ./cmd/rootshift && ./rootshift --version
+```
+
 ## The Gno-specific problem
 
 A realm upgrade is a state migration. On the pinned runtime
