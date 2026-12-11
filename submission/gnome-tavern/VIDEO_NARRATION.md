@@ -27,8 +27,9 @@ WARN, exit zero — with the warnings spelled out, not hidden.
 
 Now the same migration with one defect: the import drops the last pending
 withdrawal. Same command, same engine: BLOCK, exit two. The report names
-the failed invariant — expected four pending records, found three — with
-the observed values attached. That is a release you must not ship.
+the failed invariant — expected twenty-four pending records, found
+twenty-three — with the observed values attached. That is a release you
+must not ship.
 
 Fix the import, re-run: WARN again, evidence checksummed. The identical
 binary runs in GitHub Actions and fails the job on BLOCK.
