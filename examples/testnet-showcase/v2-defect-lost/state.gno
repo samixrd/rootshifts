@@ -26,6 +26,7 @@ var withdrawals []Withdrawal
 var reserve string
 var feeBps int64
 var sequence int64
+var imported bool
 
 func parseAccounts(csv string) []Participant {
 	if csv == "" {
@@ -57,6 +58,16 @@ func parsePending(csv string) []Withdrawal {
 
 // ImportState executes the v1->v2 migration inside the Gno runtime.
 func ImportState(_ realm, accountsCSV string, pendingCSV string, newTreasury string, newFeeBps int64, newCounter int64) {
+	importState(accountsCSV, pendingCSV, newTreasury, newFeeBps, newCounter)
+}
+
+// importState is the in-package implementation (also exercised by tests,
+// which cannot pass a realm placeholder into the crossing entrypoint).
+func importState(accountsCSV string, pendingCSV string, newTreasury string, newFeeBps int64, newCounter int64) {
+	if imported {
+		panic("migration already imported")
+	}
+	imported = true
 	participants = parseAccounts(accountsCSV)
 	withdrawals = parsePending(pendingCSV)
 	if len(withdrawals) > 0 { withdrawals = withdrawals[:len(withdrawals)-1] } // DEFECT: drops last pending record

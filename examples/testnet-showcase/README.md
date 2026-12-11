@@ -9,7 +9,7 @@ token value, and no real user data exists here.
 
 | Dir | Role |
 |---|---|
-| `v1/` | Source realm (`package migrationspecimen`). State seeded deterministically by `init()` only: alice/bob/carol accounts, four ordered pending withdrawals, treasury string, fee_bps=250, counter=5. Exposes only read-only `Snapshot()` + `Render(path)` — no public mutators, so deployed state cannot be altered by callers. |
+| `v1/` | Source realm (`package migrationspecimen`). State seeded deterministically by `init()` only: 12 accounts (`user-01`…`user-12`), 24 ordered pending withdrawals (`w-001`…`w-024`), treasury string, fee_bps=250, counter=25. Exposes only read-only `Snapshot()` + `Render(path)` (markdown table) — no public mutators, so deployed state cannot be altered by callers. Note: the instance currently deployed on Onyx testnet predates this enrichment and holds the original small dataset (3 accounts / 4 pending); the enriched dataset is what local rehearsal migrates. |
 | `v2/` | Target realm (`package migrationspecimenv2`) for **local rehearsal only**. One-time-guarded `ImportState` migration entrypoint materializes v2 schema (`participants`, `withdrawals`, `reserve`, `sequence`). |
 | `v2-defect-lost/` | Defective v2 variant: its import drops the last withdrawal. Used to show ROOTSHIFT blocking (`INV-pending-count` FAIL → BLOCK, exit 2). |
 

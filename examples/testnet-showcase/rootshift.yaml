@@ -117,11 +117,11 @@ rehearsal:
     adapter: "gnodev-staging"
     entrypoint: ImportState
     args:
-      - "alice=100000,bob=250000,carol=75000"
-      - "w-001=alice=5000;w-002=bob=12000;w-003=alice=3000;w-004=carol=9000"
+      - "user-01=38750,user-02=52500,user-03=66250,user-04=80000,user-05=93750,user-06=107500,user-07=121250,user-08=135000,user-09=148750,user-10=162500,user-11=176250,user-12=190000"
+      - "w-001=user-08=1733;w-002=user-03=2466;w-003=user-10=3199;w-004=user-05=3932;w-005=user-12=4665;w-006=user-07=5398;w-007=user-02=6131;w-008=user-09=6864;w-009=user-04=7597;w-010=user-11=8330;w-011=user-06=9063;w-012=user-01=9796;w-013=user-08=10529;w-014=user-03=11262;w-015=user-10=11995;w-016=user-05=12728;w-017=user-12=13461;w-018=user-07=14194;w-019=user-02=14927;w-020=user-09=15660;w-021=user-04=16393;w-022=user-11=17126;w-023=user-06=17859;w-024=user-01=18592"
       - "g1treasuryvault0000000000000000000000001"
       - "250"
-      - "5"
+      - "25"
   runtime:
     rpc_host: "127.0.0.1"
     timeout_seconds: 180
